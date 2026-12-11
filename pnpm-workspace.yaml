@@ -1,5 +1,7 @@
-onlyBuiltDependencies:
-  - simple-git-hooks
+allowBuilds:
+  lefthook: true
+
+engineStrict: true
 
 shellEmulator: true
 

@@ -1,8 +1,7 @@
-import { err, isErr, ok } from "@acdh-oeaw/lib";
 import { createEnv, ValidationError } from "@acdh-oeaw/validate-env/runtime";
 import * as v from "valibot";
 
-const result = createEnv({
+export const env = createEnv({
 	schema(environment) {
 		const Schema = v.object({
 			API_BASE_URL: v.pipe(v.string(), v.url()),
@@ -11,10 +10,10 @@ const result = createEnv({
 		const result = v.safeParse(Schema, environment);
 
 		if (!result.success) {
-			return err(new ValidationError(v.summarize(result.issues)));
+			throw new ValidationError(v.summarize(result.issues));
 		}
 
-		return ok(result.output);
+		return result.output;
 	},
 	environment: {
 		API_BASE_URL: process.env.API_BASE_URL,
@@ -24,9 +23,3 @@ const result = createEnv({
 		process.env.ENV_VALIDATION,
 	),
 });
-
-if (isErr(result)) {
-	throw result.error;
-}
-
-export const env = result.value;
