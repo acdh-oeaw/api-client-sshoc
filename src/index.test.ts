@@ -3,4 +3,4 @@ import { createClient } from "./index.ts";
 
 const baseUrl = env.API_BASE_URL;
 
-const client = createClient({ baseUrl });
+export const client = createClient({ baseUrl });

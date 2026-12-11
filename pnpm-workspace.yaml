@@ -1,5 +1,5 @@
 allowBuilds:
-  simple-git-hooks: true
+  lefthook: true
 
 engineStrict: true
 
