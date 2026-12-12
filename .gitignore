@@ -13,3 +13,8 @@ dist/
 
 # misc
 .DS_Store
+*.swp
+
+# environment variables
+.env*
+!.env.example
