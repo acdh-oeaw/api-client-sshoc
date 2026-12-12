@@ -1,3 +1,5 @@
+export * from "./actors/actors.ts";
+export * from "./actors/types.ts";
 export * from "./auth.ts";
 export type { Config, RequestOptions } from "./config.ts";
 export type { Endpoint, NoParams } from "./endpoint.ts";

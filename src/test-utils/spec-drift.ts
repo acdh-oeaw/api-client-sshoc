@@ -121,3 +121,8 @@ export type SpecData<T> = T extends { responses: { "200": { "application/json": 
 export type ParamsOf<T> = T extends Endpoint<infer P, any, any> ? P : never;
 
 export type DataOf<T> = T extends Endpoint<any, infer D, any> ? D : never;
+
+/** Spec params with a renamed param, e.g. `Renamed<SpecParams<Op>, "sourceCode", "code">`. */
+export type Renamed<T, TFrom extends string, TTo extends string> = Omit<T, TFrom> & {
+	[K in TTo]: T[TFrom & keyof T];
+};

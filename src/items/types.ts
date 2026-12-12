@@ -1,3 +1,4 @@
+import type { Actor, ActorRole } from "../actors/types.ts";
 import type { User } from "../users/types.ts";
 
 /** Shared item models. Stricter than the upstream spec: fields are only optional when the api omits them. */
@@ -29,34 +30,6 @@ export const itemStatuses = [
 ] as const;
 
 export type ItemStatus = (typeof itemStatuses)[number];
-
-export interface ActorSource {
-	code: string;
-	label: string;
-	ord: number;
-	/** Uses "{source-actor-id}" as placeholder. */
-	urlTemplate: UrlString;
-}
-
-export interface ActorExternalId {
-	identifier: string;
-	identifierService: ActorSource;
-}
-
-export interface Actor {
-	affiliations: Array<Actor>;
-	email?: string;
-	externalIds: Array<ActorExternalId>;
-	id: number;
-	name: string;
-	website?: UrlString;
-}
-
-export interface ActorRole {
-	code: string;
-	label: string;
-	ord: number;
-}
 
 export interface ItemContributor {
 	actor: Actor;

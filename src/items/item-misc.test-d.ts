@@ -9,6 +9,7 @@ import type {
 	DataOf,
 	Expect,
 	ParamsOf,
+	Renamed,
 	SpecBody,
 	SpecData,
 	SpecParams,
@@ -47,11 +48,6 @@ import type {
 } from "./items.ts";
 
 type Op = Operations;
-
-/** Renamed path params. */
-type Renamed<T, TFrom extends string, TTo extends string> = Omit<T, TFrom> & {
-	[K in TTo]: T[TFrom & keyof T];
-};
 
 export type Checks = [
 	/** Items. */
