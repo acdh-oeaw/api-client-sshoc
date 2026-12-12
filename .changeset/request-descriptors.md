@@ -2,7 +2,7 @@
 "@acdh-oeaw/api-client-sshoc": minor
 ---
 
-rewrite the client around request descriptors, add item and auth endpoints
+rewrite the client around request descriptors, cover the full api
 
 Breaking: `createClient` and the `Items` namespace are removed. Every endpoint is a standalone,
 tree-shakable function, e.g. `searchItems(config, params)`, which resolves to `{ data, headers }`
