@@ -29,6 +29,7 @@
 		"lint:fix": "oxlint --fix",
 		"prepublishOnly": "run-s validate build",
 		"test": "node --test \"./src/**/*.test.ts\"",
+		"test:integration": "node --env-file-if-exists=./.env --test --test-concurrency=1 \"./test/integration/**/*.test.ts\"",
 		"types:check": "tsc --noEmit",
 		"validate": "run-p format:check lint:check types:check test"
 	},
