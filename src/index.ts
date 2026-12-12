@@ -27,6 +27,7 @@ export * from "./items/tools.ts";
 export * from "./items/training-materials.ts";
 export * from "./items/types.ts";
 export * from "./items/workflows.ts";
+export * from "./media/media.ts";
 export {
 	resolveUrl,
 	send,
