@@ -17,7 +17,7 @@ export type UserStatus = (typeof userStatuses)[number];
 export interface User {
 	config: boolean;
 	displayName: string;
-	/** Only included for the current user (`getCurrentUser`), and for moderators and administrators. */
+	/** Depends on the endpoint and the current user's role, e.g. missing in item details for contributors. */
 	email?: string;
 	id: number;
 	registrationDate: IsoDateTimeString;

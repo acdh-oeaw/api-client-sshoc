@@ -1,15 +1,33 @@
 export * from "./auth.ts";
 export type { Config, RequestOptions } from "./config.ts";
+export type { Endpoint, NoParams } from "./endpoint.ts";
 export { getErrorDetails, type ErrorDetails, type FieldError } from "./errors.ts";
+export * from "./items/datasets.ts";
+export type {
+	CreateItemParams,
+	DeleteItemParams,
+	DiffParams,
+	GetItemHistoryParams,
+	GetItemParams,
+	GetItemsParams,
+	ItemVersionParams,
+	MergeParams,
+	UpdateItemParams,
+} from "./items/item-endpoints.ts";
+export * from "./items/publications.ts";
 export * from "./items/search.ts";
+export * from "./items/steps.ts";
 export * from "./items/tools.ts";
+export * from "./items/training-materials.ts";
 export * from "./items/types.ts";
+export * from "./items/workflows.ts";
 export {
 	resolveUrl,
 	send,
 	type ApiResponse,
 	type RequestDescriptor,
 	type ResponseType,
+	type SearchParams,
 } from "./request.ts";
 export * from "./users/types.ts";
 export { AbortError, HttpError, NetworkError, TimeoutError } from "@acdh-oeaw/lib";

@@ -9,6 +9,8 @@ export declare const responseDataType: unique symbol;
 
 type SearchParamValue = boolean | number | string | null | undefined;
 
+export type SearchParams = Record<string, SearchParamValue | Array<SearchParamValue>>;
+
 /**
  * How the response body is read into `ApiResponse["data"]`:
  *
@@ -39,7 +41,7 @@ export interface RequestDescriptor<TData, THeaders extends string = never> {
 	method: "DELETE" | "GET" | "PATCH" | "POST" | "PUT";
 	/** Relative to `Config["baseUrl"]`. */
 	path: string;
-	searchParams?: Record<string, SearchParamValue | Array<SearchParamValue>>;
+	searchParams?: SearchParams;
 	/** Json-serializable request body, sent with `content-type: application/json`. */
 	body?: unknown;
 	/** Endpoint-specific headers, e.g. `content-type`. */

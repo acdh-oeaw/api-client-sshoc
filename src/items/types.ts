@@ -212,7 +212,7 @@ export interface ItemMedia {
 	info: MediaDetails;
 }
 
-interface ItemDetailsBase<TCategory extends ItemCategoryWithStep> {
+export interface ItemDetailsBase<TCategory extends ItemCategoryWithStep> {
 	accessibleAt: Array<UrlString>;
 	category: TCategory;
 	contributors: Array<ItemContributor>;
@@ -234,7 +234,91 @@ interface ItemDetailsBase<TCategory extends ItemCategoryWithStep> {
 	version?: string;
 }
 
+export interface Dataset extends ItemDetailsBase<"dataset"> {
+	dateCreated?: IsoDateTimeString;
+	dateLastUpdated?: IsoDateTimeString;
+}
+
+export interface Publication extends ItemDetailsBase<"publication"> {
+	dateCreated?: IsoDateTimeString;
+	dateLastUpdated?: IsoDateTimeString;
+}
+
 export interface Tool extends ItemDetailsBase<"tool-or-service"> {}
+
+export interface TrainingMaterial extends ItemDetailsBase<"training-material"> {
+	dateCreated?: IsoDateTimeString;
+	dateLastUpdated?: IsoDateTimeString;
+}
+
+export const workflowFlags = ["HANDLE_TO_BE_ISSUED"] as const;
+
+export type WorkflowFlag = (typeof workflowFlags)[number];
+
+export interface Workflow extends ItemDetailsBase<"workflow"> {
+	/** Steps, in order. */
+	composedOf: Array<Step>;
+	flags: Array<WorkflowFlag>;
+}
+
+export interface Step extends ItemDetailsBase<"step"> {
+	/** Not in the openapi spec: substeps, in order. */
+	composedOf: Array<Step>;
+}
+
+/** Discriminated union, narrows on `category`. */
+export type Item = Dataset | Publication | Tool | TrainingMaterial | Workflow;
+
+/** Version history entry. */
+export interface ItemHistoryEntry<TCategory extends ItemCategoryWithStep = ItemCategoryWithStep> {
+	category: TCategory;
+	id: number;
+	informationContributor: User;
+	label: string;
+	lastInfoUpdate: IsoDateTimeString;
+	persistentId: string;
+	status: ItemStatus;
+	version?: string;
+}
+
+/**
+ * Item compared to another item (version), with unchanged fields marked in `other` (see
+ * `ItemsComparator.java` in the backend):
+ *
+ * - `label`, `description`, `source` and `thumbnail` are `null` or missing
+ * - `version` and `sourceItemId` are "unaltered"
+ * - array entries are `null`, at the same index
+ * - dates are "0000-01-01T00:00:00Z"
+ */
+export interface ItemDifferences<TItem> {
+	equal: boolean;
+	item: TItem;
+	other: ItemDiff;
+}
+
+/** The other item of `ItemDifferences`, of any category. Not in this form in the openapi spec. */
+export interface ItemDiff {
+	accessibleAt: Array<UrlString | null>;
+	category: ItemCategoryWithStep;
+	contributors: Array<ItemContributor | null>;
+	dateCreated?: IsoDateTimeString;
+	dateLastUpdated?: IsoDateTimeString;
+	description?: string | null;
+	externalIds: Array<ItemExternalId | null>;
+	id: number;
+	informationContributor: User;
+	label?: string | null;
+	lastInfoUpdate: IsoDateTimeString;
+	media: Array<ItemMedia | null>;
+	persistentId: string;
+	properties: Array<Property | null>;
+	relatedItems: Array<RelatedItem | null>;
+	source?: SourceBasic | null;
+	sourceItemId?: string;
+	status: ItemStatus;
+	thumbnail?: ItemMedia | null;
+	version?: string;
+}
 
 /* ================================================================================================
  * Item input (request bodies), shared by all categories.
@@ -283,7 +367,29 @@ export interface ItemInputBase {
 	version?: string;
 }
 
+export interface DatasetInput extends ItemInputBase {
+	dateCreated?: IsoDateTimeString;
+	dateLastUpdated?: IsoDateTimeString;
+}
+
+export interface PublicationInput extends ItemInputBase {
+	dateCreated?: IsoDateTimeString;
+	dateLastUpdated?: IsoDateTimeString;
+}
+
 export interface ToolInput extends ItemInputBase {}
+
+export interface TrainingMaterialInput extends ItemInputBase {
+	dateCreated?: IsoDateTimeString;
+	dateLastUpdated?: IsoDateTimeString;
+}
+
+export interface WorkflowInput extends ItemInputBase {}
+
+export interface StepInput extends ItemInputBase {
+	/** Position in the workflow (or parent step), starting at 1. Appended when omitted. */
+	stepNo?: number;
+}
 
 /* ================================================================================================
  * Pagination.

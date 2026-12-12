@@ -11,8 +11,8 @@
  * ```
  */
 
-import type { Config, RequestOptions } from "./config.ts";
-import { send, type ApiResponse, type RequestDescriptor } from "./request.ts";
+import { defineEndpoint, jsonHeaders, type NoParams } from "./endpoint.ts";
+import type { ApiResponse, RequestDescriptor } from "./request.ts";
 import type { User } from "./users/types.ts";
 
 /* ================================================================================================
@@ -23,18 +23,24 @@ export type SignInParams = {
 	body: { password: string; username: string };
 };
 
-function signInRequest(params: SignInParams): RequestDescriptor<undefined, "authorization"> {
-	return {
-		method: "POST",
-		path: "/api/auth/sign-in",
-		body: params.body,
-		headers: { "content-type": "application/json" },
-		/** The token is returned in the `authorization` response header, the body is empty. */
-		responseType: "void",
-		responseHeaders: ["authorization"],
-		retries: 0,
-	};
-}
+/**
+ * Signs in with username and password. The auth token is returned in the `authorization`
+ * response header, use `getAuthToken()` to read it.
+ */
+export const signIn = /* @__PURE__ */ defineEndpoint(
+	(params: SignInParams): RequestDescriptor<undefined, "authorization"> => {
+		return {
+			method: "POST",
+			path: "/api/auth/sign-in",
+			body: params.body,
+			headers: jsonHeaders,
+			/** The token is returned in the `authorization` response header, the body is empty. */
+			responseType: "void",
+			responseHeaders: ["authorization"],
+			retries: 0,
+		};
+	},
+);
 
 /**
  * Returns the auth token ("Bearer <jwt>") from a sign-in response, to be sent as
@@ -48,33 +54,13 @@ export function getAuthToken(response: ApiResponse<unknown, "authorization">): s
 	return token;
 }
 
-/**
- * Signs in with username and password. The auth token is returned in the `authorization`
- * response header, use `getAuthToken()` to read it.
- */
-export const signIn = /* @__PURE__ */ Object.assign(
-	function signIn(
-		config: Config,
-		params: SignInParams,
-		options?: RequestOptions,
-	): Promise<ApiResponse<undefined, "authorization">> {
-		return send(config, signInRequest(params), options);
-	},
-	{ request: signInRequest },
-);
-
 /* ================================================================================================
  * Current user.
  * ============================================================================================== */
 
-function getCurrentUserRequest(): RequestDescriptor<User> {
-	return { method: "GET", path: "/api/auth/me", responseType: "json" };
-}
-
 /** Requires authentication. */
-export const getCurrentUser = /* @__PURE__ */ Object.assign(
-	function getCurrentUser(config: Config, options?: RequestOptions): Promise<ApiResponse<User>> {
-		return send(config, getCurrentUserRequest(), options);
+export const getCurrentUser = /* @__PURE__ */ defineEndpoint(
+	(_params: NoParams): RequestDescriptor<User> => {
+		return { method: "GET", path: "/api/auth/me", responseType: "json" };
 	},
-	{ request: getCurrentUserRequest },
 );

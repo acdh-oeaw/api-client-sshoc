@@ -1,4 +1,5 @@
 import type { Config, RequestOptions } from "../config.ts";
+import { defineEndpoint } from "../endpoint.ts";
 import { send, type ApiResponse, type RequestDescriptor } from "../request.ts";
 import type {
 	IsoDateTimeString,
@@ -193,25 +194,14 @@ export interface AutocompleteItemsResponse {
 	suggestions: Array<{ persistentId: string; phrase: string }>;
 }
 
-function autocompleteItemsRequest(
-	params: AutocompleteItemsParams,
-): RequestDescriptor<AutocompleteItemsResponse> {
-	return {
-		method: "GET",
-		path: "/api/item-search/autocomplete",
-		searchParams: { ...params },
-		responseType: "json",
-	};
-}
-
 /** Search phrase suggestions. */
-export const autocompleteItems = /* @__PURE__ */ Object.assign(
-	function autocompleteItems(
-		config: Config,
-		params: AutocompleteItemsParams,
-		options?: RequestOptions,
-	): Promise<ApiResponse<AutocompleteItemsResponse>> {
-		return send(config, autocompleteItemsRequest(params), options);
+export const autocompleteItems = /* @__PURE__ */ defineEndpoint(
+	(params: AutocompleteItemsParams): RequestDescriptor<AutocompleteItemsResponse> => {
+		return {
+			method: "GET",
+			path: "/api/item-search/autocomplete",
+			searchParams: { ...params },
+			responseType: "json",
+		};
 	},
-	{ request: autocompleteItemsRequest },
 );
