@@ -14,6 +14,10 @@ export type {
 	MergeParams,
 	UpdateItemParams,
 } from "./items/item-endpoints.ts";
+export * from "./items/item-comments.ts";
+export * from "./items/item-relations.ts";
+export * from "./items/item-sources.ts";
+export * from "./items/items.ts";
 export * from "./items/publications.ts";
 export * from "./items/search.ts";
 export * from "./items/steps.ts";
@@ -29,5 +33,6 @@ export {
 	type ResponseType,
 	type SearchParams,
 } from "./request.ts";
+export * from "./users/inbox.ts";
 export * from "./users/types.ts";
 export { AbortError, HttpError, NetworkError, TimeoutError } from "@acdh-oeaw/lib";

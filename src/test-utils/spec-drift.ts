@@ -14,6 +14,8 @@
  *    fail the check.
  */
 
+import type { Endpoint } from "../endpoint.ts";
+
 export type Expect<T extends true> = T;
 
 export type Equal<A, B> =
@@ -98,3 +100,24 @@ export type Conforms<TSpec, TStrict, TExpectedDrift = never> =
 					/** In the expected drift, but no longer a difference. */
 					resolved: Exclude<TExpectedDrift, SpecDrift<TSpec, TStrict>>;
 				};
+
+/* ================================================================================================
+ * Operations and endpoints.
+ * ============================================================================================== */
+
+/** Path and query params of a spec operation. */
+export type SpecParams<T> = T extends { parameters: { path?: infer P; query?: infer Q } }
+	? (unknown extends P ? {} : P) & (unknown extends Q ? {} : Q)
+	: never;
+
+/** Json request body of a spec operation. */
+export type SpecBody<T> = T extends { requestBody: { "application/json": infer B } } ? B : never;
+
+/** Json response body of a spec operation. */
+export type SpecData<T> = T extends { responses: { "200": { "application/json": infer D } } }
+	? D
+	: never;
+
+export type ParamsOf<T> = T extends Endpoint<infer P, any, any> ? P : never;
+
+export type DataOf<T> = T extends Endpoint<any, infer D, any> ? D : never;

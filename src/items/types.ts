@@ -269,16 +269,29 @@ export interface Step extends ItemDetailsBase<"step"> {
 /** Discriminated union, narrows on `category`. */
 export type Item = Dataset | Publication | Tool | TrainingMaterial | Workflow;
 
-/** Version history entry. */
-export interface ItemHistoryEntry<TCategory extends ItemCategoryWithStep = ItemCategoryWithStep> {
+/** Minimal item details, e.g. in lists of items of any category. */
+export interface ItemBasic<TCategory extends ItemCategoryWithStep = ItemCategoryWithStep> {
 	category: TCategory;
 	id: number;
-	informationContributor: User;
 	label: string;
 	lastInfoUpdate: IsoDateTimeString;
 	persistentId: string;
-	status: ItemStatus;
 	version?: string;
+}
+
+export interface ItemBasicExtended<
+	TCategory extends ItemCategoryWithStep = ItemCategoryWithStep,
+> extends ItemBasic<TCategory> {
+	/** Missing in `getContributedItems`. */
+	informationContributor?: User;
+	status: ItemStatus;
+}
+
+/** Version history entry. */
+export interface ItemHistoryEntry<
+	TCategory extends ItemCategoryWithStep = ItemCategoryWithStep,
+> extends ItemBasicExtended<TCategory> {
+	informationContributor: User;
 }
 
 /**
@@ -389,6 +402,46 @@ export interface WorkflowInput extends ItemInputBase {}
 export interface StepInput extends ItemInputBase {
 	/** Position in the workflow (or parent step), starting at 1. Appended when omitted. */
 	stepNo?: number;
+}
+
+/* ================================================================================================
+ * Item relations, sources and comments.
+ * ============================================================================================== */
+
+export interface ItemRelationInput {
+	code: string;
+	/** Code of the inverse relation. */
+	inverseOf?: string;
+	label: string;
+	ord?: number;
+}
+
+/** Relation between two items. */
+export interface ItemRelatedItem {
+	/** Missing when the related item is a draft. */
+	object?: ItemBasic;
+	relation: ItemRelation;
+	subject: ItemBasic;
+}
+
+export interface ItemSourceInput {
+	code: string;
+	label: string;
+	ord?: number;
+	/** Uses "{source-item-id}" as placeholder. */
+	urlTemplate?: string;
+}
+
+export interface ItemComment {
+	body: string;
+	creator: User;
+	dateCreated: IsoDateTimeString;
+	dateLastUpdated: IsoDateTimeString;
+	id: number;
+}
+
+export interface ItemCommentInput {
+	body: string;
 }
 
 /* ================================================================================================

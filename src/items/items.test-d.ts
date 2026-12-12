@@ -7,9 +7,16 @@
  * responses are checked. Patch bodies are partial, while the spec requires `label`.
  */
 
-import type { Endpoint } from "../endpoint.ts";
 import type { Operations } from "../generated/api.ts";
-import type { Conforms, Expect } from "../test-utils/spec-drift.ts";
+import type {
+	Conforms,
+	DataOf,
+	Expect,
+	ParamsOf,
+	SpecBody,
+	SpecData,
+	SpecParams,
+} from "../test-utils/spec-drift.ts";
 import type {
 	commitDatasetDraft,
 	createDataset,
@@ -131,15 +138,6 @@ import type {
 	revertWorkflowVersion,
 	updateWorkflow,
 } from "./workflows.ts";
-
-type SpecParams<T> = T extends { parameters: { path?: infer P; query?: infer Q } }
-	? (unknown extends P ? {} : P) & (unknown extends Q ? {} : Q)
-	: never;
-type SpecBody<T> = T extends { requestBody: { "application/json": infer B } } ? B : never;
-type SpecData<T> = T extends { responses: { "200": { "application/json": infer D } } } ? D : never;
-
-type ParamsOf<T> = T extends Endpoint<infer P, any, any> ? P : never;
-type DataOf<T> = T extends Endpoint<any, infer D, any> ? D : never;
 
 type AnyCategory =
 	| "dataset"
