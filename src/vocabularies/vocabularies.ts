@@ -339,7 +339,7 @@ export const searchConcepts = /* @__PURE__ */ defineEndpoint(
 /** Rebuilds the concept search index. Requires the "administrator" role. */
 export const reindexConcepts = /* @__PURE__ */ defineEndpoint(
 	(_params: NoParams): RequestDescriptor<undefined> => {
-		return { method: "PUT", path: "/api/concept-reindex", responseType: "void" };
+		return { method: "PUT", path: "/api/concept-reindex", responseType: "void", timeout: false };
 	},
 );
 

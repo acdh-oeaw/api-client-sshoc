@@ -14,6 +14,7 @@ Added: endpoints for all item categories (datasets, publications, tools, trainin
 workflows) and workflow steps, including drafts, versions, history, merges and diffs, e.g.
 `getDataset`, `createWorkflow`, `createStep`, `commitToolDraft`; item relations, item sources,
 comments, contributed, draft and deleted items, inbox messages; actors, actor sources and roles;
-vocabularies, concepts and property types; media uploads and downloads, media sources; `signIn`,
-`getCurrentUser`; and `getErrorDetails` for reading api error responses. Fixed: `d.*` search filters
-are now sent.
+vocabularies, concepts and property types; media uploads and downloads, media sources; users,
+sources, collections, EOSC OAuth sign-in, search index maintenance, SKG-IF products and OAI-PMH;
+`signIn`, `getCurrentUser`; and `getErrorDetails` for reading api error responses. Fixed: `d.*`
+search filters are now sent.

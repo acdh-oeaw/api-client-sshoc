@@ -1,6 +1,8 @@
 export * from "./actors/actors.ts";
 export * from "./actors/types.ts";
+export * from "./admin.ts";
 export * from "./auth.ts";
+export * from "./collections/collections.ts";
 export type { Config, RequestOptions } from "./config.ts";
 export type { Endpoint, NoParams } from "./endpoint.ts";
 export { getErrorDetails, type ErrorDetails, type FieldError } from "./errors.ts";
@@ -28,6 +30,7 @@ export * from "./items/training-materials.ts";
 export * from "./items/types.ts";
 export * from "./items/workflows.ts";
 export * from "./media/media.ts";
+export * from "./oai-pmh.ts";
 export {
 	resolveUrl,
 	send,
@@ -36,8 +39,11 @@ export {
 	type ResponseType,
 	type SearchParams,
 } from "./request.ts";
+export * from "./skg.ts";
+export * from "./sources.ts";
 export * from "./users/inbox.ts";
 export * from "./users/types.ts";
+export * from "./users/users.ts";
 export * from "./vocabularies/types.ts";
 export * from "./vocabularies/vocabularies.ts";
 export { AbortError, HttpError, NetworkError, TimeoutError } from "@acdh-oeaw/lib";
