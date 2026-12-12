@@ -14,10 +14,12 @@ export type SearchParams = Record<string, SearchParamValue | Array<SearchParamVa
 /**
  * How the response body is read into `ApiResponse["data"]`:
  *
+ * - "blob": the response body as `Blob`, e.g. for media files.
  * - "json": the parsed response body.
+ * - "text": the response body as string.
  * - "void": `undefined`, the response body is discarded.
  */
-export type ResponseType = "json" | "void";
+export type ResponseType = "blob" | "json" | "text" | "void";
 
 /**
  * What every request resolves to. `headers` only contains the headers listed in the descriptor's
@@ -34,15 +36,18 @@ export interface ApiResponse<TData, THeaders extends string = never> {
  *
  * Execute with `send(config, descriptor)`, or with a custom executor: a function generic in
  * `TData` and `THeaders` accepting a `RequestDescriptor<TData, THeaders>` infers the response
- * type. Custom executors need to handle `body` (json-encode), `responseType` and
- * `responseHeaders`.
+ * type. Custom executors need to handle `body` (json-encode, except `FormData`), `responseType`
+ * and `responseHeaders`.
  */
 export interface RequestDescriptor<TData, THeaders extends string = never> {
 	method: "DELETE" | "GET" | "PATCH" | "POST" | "PUT";
 	/** Relative to `Config["baseUrl"]`. */
 	path: string;
 	searchParams?: SearchParams;
-	/** Json-serializable request body, sent with `content-type: application/json`. */
+	/**
+	 * Request body: json-serializable data, sent with `content-type: application/json`, or
+	 * `FormData` for file uploads, which is not serializable.
+	 */
 	body?: unknown;
 	/** Endpoint-specific headers, e.g. `content-type`. */
 	headers?: Record<string, string>;
@@ -108,10 +113,7 @@ export async function send<TData, THeaders extends string = never>(
 		...(timeout != null ? { timeout } : {}),
 	};
 
-	const result =
-		descriptor.responseType === "json"
-			? await request<TData>(url, { ...init, responseType: "json" })
-			: await request(url, { ...init, responseType: "void" });
+	const result = await sendRequest(url, init, descriptor.responseType);
 	if (result.error != null) throw result.error;
 
 	const responseHeaders = {} as Record<string, string | null>;
@@ -121,7 +123,26 @@ export async function send<TData, THeaders extends string = never>(
 
 	return {
 		/** `undefined` for `responseType: "void"`, by convention of the descriptor's `TData`. */
-		data: (descriptor.responseType === "json" ? result.value.data : undefined) as TData,
+		data: (descriptor.responseType === "void" ? undefined : result.value.data) as TData,
 		headers: responseHeaders as ApiResponse<TData, THeaders>["headers"],
 	};
+}
+
+type RequestInit = Omit<Parameters<typeof request>[1], "responseType">;
+
+function sendRequest(url: URL, init: RequestInit, responseType: ResponseType) {
+	switch (responseType) {
+		case "blob": {
+			return request(url, { ...init, responseType: "blob" });
+		}
+		case "json": {
+			return request<unknown>(url, { ...init, responseType: "json" });
+		}
+		case "text": {
+			return request(url, { ...init, responseType: "text" });
+		}
+		case "void": {
+			return request(url, { ...init, responseType: "void" });
+		}
+	}
 }

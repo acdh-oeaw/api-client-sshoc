@@ -1,0 +1,60 @@
+import * as assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+import { send } from "../request.ts";
+import { createVocabulary, exportVocabulary } from "./vocabularies.ts";
+
+const baseUrl = "https://api.test";
+
+describe("vocabularies", () => {
+	it("uploads vocabulary files as multipart form data, named after the vocabulary code", async () => {
+		const requests: Array<Request> = [];
+		const config = {
+			baseUrl,
+			async fetch(input: Request | URL | string, init?: RequestInit) {
+				requests.push(new Request(input, init));
+				return Response.json({ code: "test", closed: true });
+			},
+		};
+
+		await createVocabulary(config, { code: "test", closed: true, file: new Blob(["ttl"]) });
+
+		const request = requests[0]!;
+		assert.equal(request.url, `${baseUrl}/api/vocabularies?closed=true`);
+		assert.match(request.headers.get("content-type") ?? "", /^multipart\/form-data; boundary=/);
+		const file = (await request.formData()).get("ttl");
+		assert.ok(file instanceof File);
+		assert.equal(file.name, "test.ttl");
+		assert.equal(await file.text(), "ttl");
+	});
+
+	it("resolves text responses to strings", async () => {
+		const config = {
+			baseUrl,
+			async fetch(input: Request | URL | string, init?: RequestInit) {
+				assert.equal(new Request(input, init).headers.get("accept"), "text/turtle");
+				return new Response("@prefix skos: <http://www.w3.org/2004/02/skos/core#> .");
+			},
+		};
+
+		const { data } = await exportVocabulary(config, { code: "test" });
+		assert.equal(data, "@prefix skos: <http://www.w3.org/2004/02/skos/core#> .");
+	});
+
+	it("resolves blob responses to blobs", async () => {
+		const config = {
+			baseUrl,
+			async fetch() {
+				return new Response(new Blob(["bytes"], { type: "image/png" }));
+			},
+		};
+
+		const { data } = await send<Blob>(config, {
+			method: "GET",
+			path: "/file",
+			responseType: "blob",
+		});
+		assert.ok(data instanceof Blob);
+		assert.equal(await data.text(), "bytes");
+	});
+});

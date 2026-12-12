@@ -1,5 +1,6 @@
 import type { Actor, ActorRole } from "../actors/types.ts";
 import type { User } from "../users/types.ts";
+import type { Concept, ConceptPropertyType, ValuePropertyType } from "../vocabularies/types.ts";
 
 /** Shared item models. Stricter than the upstream spec: fields are only optional when the api omits them. */
 
@@ -34,48 +35,6 @@ export type ItemStatus = (typeof itemStatuses)[number];
 export interface ItemContributor {
 	actor: Actor;
 	role: ActorRole;
-}
-
-export interface Vocabulary {
-	accessibleAt?: UrlString;
-	closed: boolean;
-	code: string;
-	label: string;
-	namespace: string;
-	scheme: string;
-}
-
-export const valuePropertyTypeKinds = ["boolean", "date", "float", "int", "string", "url"] as const;
-
-export type ValuePropertyTypeKind = (typeof valuePropertyTypeKinds)[number];
-
-interface PropertyTypeBase {
-	allowedVocabularies: Array<Vocabulary>;
-	code: string;
-	groupName: string;
-	hidden: boolean;
-	label: string;
-	ord: number;
-}
-
-export interface ConceptPropertyType extends PropertyTypeBase {
-	type: "concept";
-}
-
-export interface ValuePropertyType extends PropertyTypeBase {
-	type: ValuePropertyTypeKind;
-}
-
-export type PropertyType = ConceptPropertyType | ValuePropertyType;
-
-export interface Concept {
-	candidate: boolean;
-	code: string;
-	definition?: string;
-	label: string;
-	notation: string;
-	uri: UrlString;
-	vocabulary: Vocabulary;
 }
 
 export interface ConceptProperty {

@@ -37,4 +37,6 @@ export {
 } from "./request.ts";
 export * from "./users/inbox.ts";
 export * from "./users/types.ts";
+export * from "./vocabularies/types.ts";
+export * from "./vocabularies/vocabularies.ts";
 export { AbortError, HttpError, NetworkError, TimeoutError } from "@acdh-oeaw/lib";
