@@ -1,0 +1,125 @@
+import { createUrl, createUrlSearchParams, request, type RequestBody } from "@acdh-oeaw/lib";
+
+import type { Config, RequestOptions } from "./config.ts";
+
+/**
+ * Type-only key carrying the response type of a request descriptor. Never set at runtime.
+ */
+export declare const responseDataType: unique symbol;
+
+type SearchParamValue = boolean | number | string | null | undefined;
+
+/**
+ * How the response body is read into `ApiResponse["data"]`:
+ *
+ * - "json": the parsed response body.
+ * - "void": `undefined`, the response body is discarded.
+ */
+export type ResponseType = "json" | "void";
+
+/**
+ * What every request resolves to. `headers` only contains the headers listed in the descriptor's
+ * `responseHeaders`, as plain (serializable) object.
+ */
+export interface ApiResponse<TData, THeaders extends string = never> {
+	data: TData;
+	headers: { [K in THeaders]: string | null };
+}
+
+/**
+ * Describes a request, independent of where and how it is sent. Plain, serializable data, so it
+ * can e.g. be used as a tanstack query key.
+ *
+ * Execute with `send(config, descriptor)`, or with a custom executor: a function generic in
+ * `TData` and `THeaders` accepting a `RequestDescriptor<TData, THeaders>` infers the response
+ * type. Custom executors need to handle `body` (json-encode), `responseType` and
+ * `responseHeaders`.
+ */
+export interface RequestDescriptor<TData, THeaders extends string = never> {
+	method: "DELETE" | "GET" | "PATCH" | "POST" | "PUT";
+	/** Relative to `Config["baseUrl"]`. */
+	path: string;
+	searchParams?: Record<string, SearchParamValue | Array<SearchParamValue>>;
+	/** Json-serializable request body, sent with `content-type: application/json`. */
+	body?: unknown;
+	/** Endpoint-specific headers, e.g. `content-type`. */
+	headers?: Record<string, string>;
+	responseType: ResponseType;
+	/**
+	 * Response headers to include in `ApiResponse["headers"]`. Note that browsers only expose
+	 * cross-origin response headers allowed by the server (`access-control-expose-headers`).
+	 */
+	responseHeaders?: ReadonlyArray<THeaders>;
+	/** Endpoint-specific retries, overrides `Config["retries"]`. */
+	retries?: number;
+	/** Endpoint-specific timeout in milliseconds, overrides `Config["timeout"]`. */
+	timeout?: number | false;
+	readonly [responseDataType]?: TData;
+}
+
+export function resolveUrl(
+	config: Pick<Config, "baseUrl">,
+	descriptor: RequestDescriptor<unknown, string>,
+): URL {
+	return createUrl({
+		baseUrl: config.baseUrl,
+		pathname: descriptor.path,
+		...(descriptor.searchParams != null
+			? { searchParams: createUrlSearchParams(descriptor.searchParams) }
+			: {}),
+	});
+}
+
+/**
+ * Sends a request, and resolves to the response data (as determined by the descriptor's
+ * `responseType`) and the headers listed in the descriptor's `responseHeaders`.
+ *
+ * Throws `HttpError`, `TimeoutError`, `AbortError` or `NetworkError` on failure. For a `Result`
+ * instead, wrap with `result(() => send(config, descriptor))` from `@acdh-oeaw/lib`.
+ *
+ * Precedence for headers, `retries` and `timeout`: `options` > descriptor > `config`.
+ */
+export async function send<TData, THeaders extends string = never>(
+	config: Config,
+	descriptor: RequestDescriptor<TData, THeaders>,
+	options: RequestOptions = {},
+): Promise<ApiResponse<TData, THeaders>> {
+	const headers = new Headers(config.headers);
+	for (const init of [descriptor.headers, options.headers]) {
+		new Headers(init).forEach((value, key) => {
+			headers.set(key, value);
+		});
+	}
+
+	const retries = options.retries ?? descriptor.retries ?? config.retries;
+	const timeout = options.timeout ?? descriptor.timeout ?? config.timeout;
+
+	const url = resolveUrl(config, descriptor);
+	const init = {
+		headers,
+		method: descriptor.method.toLowerCase() as Lowercase<RequestDescriptor<TData>["method"]>,
+		/** `request` json-encodes plain objects and arrays. */
+		...(descriptor.body !== undefined ? { body: descriptor.body as RequestBody } : {}),
+		...(config.fetch != null ? { fetch: config.fetch } : {}),
+		...(retries != null ? { retries } : {}),
+		...(options.signal != null ? { signal: options.signal } : {}),
+		...(timeout != null ? { timeout } : {}),
+	};
+
+	const result =
+		descriptor.responseType === "json"
+			? await request<TData>(url, { ...init, responseType: "json" })
+			: await request(url, { ...init, responseType: "void" });
+	if (result.error != null) throw result.error;
+
+	const responseHeaders = {} as Record<string, string | null>;
+	for (const name of descriptor.responseHeaders ?? []) {
+		responseHeaders[name] = result.value.headers.get(name);
+	}
+
+	return {
+		/** `undefined` for `responseType: "void"`, by convention of the descriptor's `TData`. */
+		data: (descriptor.responseType === "json" ? result.value.data : undefined) as TData,
+		headers: responseHeaders as ApiResponse<TData, THeaders>["headers"],
+	};
+}

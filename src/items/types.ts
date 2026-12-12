@@ -1,0 +1,315 @@
+import type { User } from "../users/types.ts";
+
+/** Shared item models. Stricter than the upstream spec: fields are only optional when the api omits them. */
+
+/** ISO 8601 date-time, e.g. "2026-12-04T13:19:40Z". */
+export type IsoDateTimeString = string;
+export type UrlString = string;
+
+export const itemCategories = [
+	"dataset",
+	"publication",
+	"tool-or-service",
+	"training-material",
+	"workflow",
+] as const;
+
+export type ItemCategory = (typeof itemCategories)[number];
+
+/** Workflow steps are items too, but only returned when explicitly requested. */
+export type ItemCategoryWithStep = ItemCategory | "step";
+
+export const itemStatuses = [
+	"approved",
+	"deprecated",
+	"disapproved",
+	"draft",
+	"ingested",
+	"suggested",
+] as const;
+
+export type ItemStatus = (typeof itemStatuses)[number];
+
+export interface ActorSource {
+	code: string;
+	label: string;
+	ord: number;
+	/** Uses "{source-actor-id}" as placeholder. */
+	urlTemplate: UrlString;
+}
+
+export interface ActorExternalId {
+	identifier: string;
+	identifierService: ActorSource;
+}
+
+export interface Actor {
+	affiliations: Array<Actor>;
+	email?: string;
+	externalIds: Array<ActorExternalId>;
+	id: number;
+	name: string;
+	website?: UrlString;
+}
+
+export interface ActorRole {
+	code: string;
+	label: string;
+	ord: number;
+}
+
+export interface ItemContributor {
+	actor: Actor;
+	role: ActorRole;
+}
+
+export interface Vocabulary {
+	accessibleAt?: UrlString;
+	closed: boolean;
+	code: string;
+	label: string;
+	namespace: string;
+	scheme: string;
+}
+
+export const valuePropertyTypeKinds = ["boolean", "date", "float", "int", "string", "url"] as const;
+
+export type ValuePropertyTypeKind = (typeof valuePropertyTypeKinds)[number];
+
+interface PropertyTypeBase {
+	allowedVocabularies: Array<Vocabulary>;
+	code: string;
+	groupName: string;
+	hidden: boolean;
+	label: string;
+	ord: number;
+}
+
+export interface ConceptPropertyType extends PropertyTypeBase {
+	type: "concept";
+}
+
+export interface ValuePropertyType extends PropertyTypeBase {
+	type: ValuePropertyTypeKind;
+}
+
+export type PropertyType = ConceptPropertyType | ValuePropertyType;
+
+export interface Concept {
+	candidate: boolean;
+	code: string;
+	definition?: string;
+	label: string;
+	notation: string;
+	uri: UrlString;
+	vocabulary: Vocabulary;
+}
+
+export interface ConceptProperty {
+	concept: Concept;
+	type: ConceptPropertyType;
+}
+
+export interface ValueProperty {
+	type: ValuePropertyType;
+	value: string;
+}
+
+/**
+ * Discriminated by `type.type`. Typescript does not narrow on nested discriminants, use
+ * `isConceptProperty` and `isValueProperty`.
+ */
+export type Property = ConceptProperty | ValueProperty;
+
+export function isConceptProperty(property: Property): property is ConceptProperty {
+	return property.type.type === "concept";
+}
+
+export function isValueProperty(property: Property): property is ValueProperty {
+	return property.type.type !== "concept";
+}
+
+export interface Source {
+	id: number;
+	label: string;
+	lastHarvestedDate?: IsoDateTimeString;
+	url: UrlString;
+	/** Uses "{source-item-id}" as placeholder. */
+	urlTemplate: UrlString;
+}
+
+/* ================================================================================================
+ * Item details, shared by all categories.
+ * ============================================================================================== */
+
+/** Service of an external identifier, e.g. "wikidata". */
+export interface ItemSource {
+	code: string;
+	label: string;
+	ord: number;
+	/** Uses "{source-item-id}" as placeholder, may be empty. */
+	urlTemplate: string;
+}
+
+export interface ItemExternalId {
+	identifier: string;
+	identifierService: ItemSource;
+}
+
+export interface SourceBasic {
+	id: number;
+	label: string;
+	url: UrlString;
+	/** Uses "{source-item-id}" as placeholder. */
+	urlTemplate: UrlString;
+}
+
+export interface ItemRelation {
+	code: string;
+	/** Code of the inverse relation. */
+	inverseOf: string;
+	label: string;
+}
+
+export interface RelatedItem {
+	category: ItemCategoryWithStep;
+	description: string;
+	id: number;
+	label: string;
+	persistentId: string;
+	relation: ItemRelation;
+	/** Not in the openapi spec: persistent id of the workflow, for related steps. */
+	workflowId?: string;
+}
+
+export const mediaCategories = ["embed", "image", "object", "thumbnail", "video"] as const;
+
+export type MediaCategory = (typeof mediaCategories)[number];
+
+interface MediaDetailsBase {
+	category: MediaCategory;
+	hasThumbnail: boolean;
+	mediaId: string;
+	mimeType: string;
+}
+
+export interface UploadedMediaDetails extends MediaDetailsBase {
+	filename: string;
+	location?: never;
+}
+
+export interface ExternalMediaDetails extends MediaDetailsBase {
+	filename?: never;
+	location: { sourceUrl: UrlString };
+}
+
+/** Either uploaded (`filename`) or external (`location`), narrows on `location != null`. */
+export type MediaDetails = ExternalMediaDetails | UploadedMediaDetails;
+
+export interface ItemMedia {
+	caption?: string;
+	concept?: Concept;
+	info: MediaDetails;
+}
+
+interface ItemDetailsBase<TCategory extends ItemCategoryWithStep> {
+	accessibleAt: Array<UrlString>;
+	category: TCategory;
+	contributors: Array<ItemContributor>;
+	description: string;
+	externalIds: Array<ItemExternalId>;
+	id: number;
+	informationContributor: User;
+	label: string;
+	lastInfoUpdate: IsoDateTimeString;
+	media: Array<ItemMedia>;
+	persistentId: string;
+	properties: Array<Property>;
+	relatedItems: Array<RelatedItem>;
+	/** Present together with `sourceItemId`. */
+	source?: SourceBasic;
+	sourceItemId?: string;
+	status: ItemStatus;
+	thumbnail?: ItemMedia;
+	version?: string;
+}
+
+export interface Tool extends ItemDetailsBase<"tool-or-service"> {}
+
+/* ================================================================================================
+ * Item input (request bodies), shared by all categories.
+ * ============================================================================================== */
+
+/** References an existing concept, by vocabulary and code, or by uri (verified against the api). */
+export type ConceptRef = { code: string; vocabulary: { code: string } } | { uri: UrlString };
+
+export interface ConceptPropertyInput {
+	concept: ConceptRef;
+	type: { code: string };
+	value?: never;
+}
+
+export interface ValuePropertyInput {
+	concept?: never;
+	type: { code: string };
+	value: string;
+}
+
+export type PropertyInput = ConceptPropertyInput | ValuePropertyInput;
+
+export interface ItemMediaInput {
+	caption?: string;
+	concept?: ConceptRef;
+	/** Media needs to be uploaded or registered via the media api first. */
+	info: { mediaId: string };
+}
+
+/**
+ * Stricter than the openapi spec, verified against the api: `description` is required (400
+ * otherwise), and so is `relation` on related items (500 otherwise).
+ */
+export interface ItemInputBase {
+	accessibleAt?: Array<UrlString>;
+	contributors?: Array<{ actor: { id: number }; role: { code: string } }>;
+	description: string;
+	externalIds?: Array<{ identifier: string; identifierService: { code: string } }>;
+	label: string;
+	media?: Array<ItemMediaInput>;
+	properties?: Array<PropertyInput>;
+	relatedItems?: Array<{ persistentId: string; relation: { code: string } }>;
+	source?: { id: number };
+	sourceItemId?: string;
+	thumbnail?: ItemMediaInput;
+	version?: string;
+}
+
+export interface ToolInput extends ItemInputBase {}
+
+/* ================================================================================================
+ * Pagination.
+ * ============================================================================================== */
+
+export interface Paginated {
+	/** Number of items on the current page. */
+	count: number;
+	/** Total number of items. */
+	hits: number;
+	page: number;
+	pages: number;
+	perpage: number;
+}
+
+export type PaginationParams = {
+	/**
+	 * Starts at 1.
+	 *
+	 * @default 1
+	 */
+	page?: number;
+	/**
+	 * Must be between 1 and 100.
+	 *
+	 * @default 20
+	 */
+	perpage?: number;
+};

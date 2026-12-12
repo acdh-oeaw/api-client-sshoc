@@ -1,11 +1,15 @@
-import { items, type Items } from "./items.ts";
-
-export type { Items };
-
-export function createClient({ baseUrl }: { baseUrl: string }) {
-	const client = {
-		items: items(baseUrl),
-	};
-
-	return client;
-}
+export * from "./auth.ts";
+export type { Config, RequestOptions } from "./config.ts";
+export { getErrorDetails, type ErrorDetails, type FieldError } from "./errors.ts";
+export * from "./items/search.ts";
+export * from "./items/tools.ts";
+export * from "./items/types.ts";
+export {
+	resolveUrl,
+	send,
+	type ApiResponse,
+	type RequestDescriptor,
+	type ResponseType,
+} from "./request.ts";
+export * from "./users/types.ts";
+export { AbortError, HttpError, NetworkError, TimeoutError } from "@acdh-oeaw/lib";
