@@ -18,6 +18,12 @@ export interface Endpoint<TParams, TData, THeaders extends string = never> {
 	request: (...args: ParamsArgs<TParams, []>) => RequestDescriptor<TData, THeaders>;
 }
 
+/** Params of an endpoint, e.g. `EndpointParams<typeof getActor>`. */
+export type EndpointParams<T> = T extends Endpoint<infer TParams, any, any> ? TParams : never;
+
+/** Response data of an endpoint, e.g. `EndpointData<typeof getActor>`. */
+export type EndpointData<T> = T extends Endpoint<any, infer TData, any> ? TData : never;
+
 /** For endpoints without params. */
 export type NoParams = Record<never, never>;
 

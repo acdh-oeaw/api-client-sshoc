@@ -105,7 +105,7 @@ export const deleteActor = /* @__PURE__ */ defineEndpoint(
 export const mergeActors = /* @__PURE__ */ defineEndpoint(
 	(
 		params: ActorParams & {
-			/** Ids of the actors to merge. */
+			/** IDs of the actors to merge. */
 			with: Array<number>;
 		},
 	): RequestDescriptor<Actor> => {

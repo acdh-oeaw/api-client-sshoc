@@ -4,7 +4,7 @@ export * from "./admin.ts";
 export * from "./auth.ts";
 export * from "./collections/collections.ts";
 export type { Config, RequestOptions } from "./config.ts";
-export type { Endpoint, NoParams } from "./endpoint.ts";
+export type { Endpoint, EndpointData, EndpointParams, NoParams } from "./endpoint.ts";
 export { getErrorDetails, type ErrorDetails, type FieldError } from "./errors.ts";
 export * from "./items/datasets.ts";
 export type {
