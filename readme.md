@@ -29,3 +29,10 @@ The integration tests do not cover the whole client, so step 3 only rechecks par
 
 Changes the OpenAPI diff points to in uncovered endpoints have to be checked against the API by
 hand, or covered by new tests first.
+
+The integration tests can also run against a local throwaway instance of the
+[backend](https://github.com/SSHOC/sshoc-marketplace-backend), with `SSHOC_API_BASE_URL` set to e.g.
+`http://localhost:8080`. `pnpm run test:integration:seed` first seeds it with the data the tests
+expect from the dev API (property types and vocabularies, a publication, a tool with media), and
+needs a moderator account. It only runs against `localhost`, and recreates property types whose type
+differs from the dev API, deleting their properties.

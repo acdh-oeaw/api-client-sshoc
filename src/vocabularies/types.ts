@@ -82,7 +82,10 @@ export interface ConceptInput {
 }
 
 export interface PropertyTypeInput {
-	/** Codes of the vocabularies allowed for "concept" property types. */
+	/**
+	 * Codes of the vocabularies allowed for "concept" property types. Must be omitted for other
+	 * types, even when empty (400 otherwise).
+	 */
 	allowedVocabularies?: Array<string>;
 	code: string;
 	groupName?: string;
