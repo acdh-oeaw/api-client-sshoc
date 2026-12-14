@@ -25,8 +25,11 @@
 		"format:fix": "oxfmt",
 		"lint:check": "oxlint",
 		"lint:fix": "oxlint --fix",
+		"openapi:check": "node ./scripts/check-openapi.ts",
+		"openapi:update": "node ./scripts/check-openapi.ts --update && oxfmt ./openapi",
 		"prepublishOnly": "run-s validate build",
-		"test": "exit 0",
+		"test": "node --test \"./src/**/*.test.ts\"",
+		"test:integration": "node --env-file-if-exists=./.env --test --test-concurrency=1 \"./test/integration/**/*.test.ts\"",
 		"types:check": "tsc --noEmit",
 		"validate": "run-p format:check lint:check types:check test"
 	},
