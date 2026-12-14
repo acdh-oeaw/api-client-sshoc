@@ -4,8 +4,8 @@ export interface ActorSource {
 	code: string;
 	label: string;
 	ord: number;
-	/** Uses "{source-actor-id}" as placeholder. */
-	urlTemplate: UrlString;
+	/** Uses "{source-actor-id}" as placeholder. Missing (or empty) when not set. */
+	urlTemplate?: UrlString;
 }
 
 export interface ActorExternalId {
@@ -60,7 +60,7 @@ export interface ActorRoleInput {
 
 /** Created when other actors are merged into an actor. */
 export interface ActorHistoryEntry {
-	actor?: ActorInput;
+	actor: ActorInput;
 	dateCreated: IsoDateTimeString;
 	/** The merged actor, as JSON string. */
 	history: string;

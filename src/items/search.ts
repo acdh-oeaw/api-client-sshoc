@@ -57,14 +57,15 @@ export type SearchItemsParams<
 	q?: string;
 
 	/**
-	 * Not in the OpenAPI spec: all fields indexed in Solr can be queried via params prefixed with
-	 * "d.". Dashes in field names need to be replaced with underscores. Solr query syntax is
-	 * supported, e.g. `"d.status": "(suggested OR ingested)"`.
+	 * Not in the OpenAPI spec: all fields indexed in Solr, and property types by code (e.g.
+	 * "d.keyword"), can be queried via params prefixed with "d.". The API reads dashes in field
+	 * names as underscores. Solr query syntax is supported, e.g.
+	 * `"d.status": "(suggested OR ingested)"`.
 	 *
 	 * @see {@link https://github.com/SSHOC/sshoc-marketplace-backend/issues/102}
 	 * @see {@link https://github.com/SSHOC/sshoc-marketplace-backend/blob/develop/etc/solr/items/conf/managed-schema}
 	 */
-	"d.status"?: Exclude<ItemStatus, "draft">;
+	"d.status"?: Exclude<ItemStatus, "draft"> | (string & {});
 	/** Searches on `itemContributor.username`. */
 	"d.owner"?: string;
 	/** Searches on `source.label`. */
@@ -80,11 +81,21 @@ export type SearchItemsParams<
 	"d.curation-flag-relations"?: BooleanString;
 	"d.curation-flag-url"?: BooleanString;
 
+	/**
+	 * Not in the OpenAPI spec: filters on contributors, by actor ID, and by role code, e.g.
+	 * "author".
+	 */
+	"c.actor_id"?: number;
+	"c.actor_role"?: string;
+
 	/** Not in the OpenAPI spec: facet filters. */
 	"f.activity"?: Array<string>;
 	"f.keyword"?: Array<string>;
 	"f.language"?: Array<string>;
 	"f.source"?: Array<string>;
+
+	/** Other indexed fields and property types, see `d.status`. */
+	[key: `d.${string}`]: string | undefined;
 };
 
 interface SearchItemBase {

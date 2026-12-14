@@ -95,6 +95,23 @@ export type Executor = <TData, THeaders extends string = never>(
 	descriptor: RequestDescriptor<TData, THeaders>,
 ) => Promise<ApiResponse<TData, THeaders>>;
 
+/**
+ * Drops empty strings, also in arrays, like `null` and `undefined`. The API treats empty values as
+ * filters, e.g. `f.keyword=` matches nothing.
+ */
+function withoutEmptyValues(searchParams: SearchParams): SearchParams {
+	const result: SearchParams = {};
+	for (const [key, value] of Object.entries(searchParams)) {
+		if (Array.isArray(value)) {
+			result[key] = value.filter((v) => v !== "");
+		} else if (value !== "") {
+			result[key] = value;
+		}
+	}
+	return result;
+}
+
+/** Resolves the request URL, without empty search params (`null`, `undefined` and `""`). */
 export function resolveUrl(
 	config: Pick<Config, "baseUrl">,
 	descriptor: RequestDescriptor<unknown, string>,
@@ -103,7 +120,7 @@ export function resolveUrl(
 		baseUrl: config.baseUrl,
 		pathname: descriptor.path,
 		...(descriptor.searchParams != null
-			? { searchParams: createUrlSearchParams(descriptor.searchParams) }
+			? { searchParams: createUrlSearchParams(withoutEmptyValues(descriptor.searchParams)) }
 			: {}),
 	});
 }

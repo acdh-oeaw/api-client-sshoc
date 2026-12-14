@@ -302,6 +302,9 @@ export type SearchConceptsParams = PaginationParams & {
 	q?: string;
 	/** Property type codes, e.g. "keyword". */
 	types?: Array<string>;
+
+	/** Not in the OpenAPI spec: filters on candidate status, see `facets.candidate` in the response. */
+	"f.candidate"?: Array<"false" | "true">;
 };
 
 export interface SearchConcept {

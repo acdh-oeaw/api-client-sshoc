@@ -67,30 +67,48 @@ export const uploadMedia = /* @__PURE__ */ defineEndpoint(
 );
 
 export interface MediaUploadInfo {
+	/** File name of the first chunk, missing when it had none. */
 	filename?: string;
 	mediaId: string;
+	/** Mime type of the first chunk, missing when it had none. */
 	mimeType?: string;
 	nextChunkNo: number;
 }
 
 export type UploadMediaChunkParams = {
 	chunk: Blob;
-	/** Omit for the first chunk, which starts a new upload and returns the `mediaId`. */
-	mediaId?: string;
 	/** Chunk number, starting at 0. */
 	no: number;
-};
+} & (
+	| {
+			/**
+			 * Name of the media file, sent with the first chunk. Defaults to the chunk's name, for
+			 * `File`s, otherwise browsers send "blob". `completeMediaUpload` can override it.
+			 */
+			filename?: string;
+			/** Omitted for the first chunk, which starts a new upload and returns the `mediaId`. */
+			mediaId?: undefined;
+	  }
+	| {
+			/** The API keeps the file name of the first chunk. */
+			filename?: never;
+			/** Returned for the first chunk. */
+			mediaId: string;
+	  }
+);
 
 /**
  * Uploads a chunk of a media file, for large files. Requires the "contributor" role. Finish with
- * `completeMediaUpload`. The request body is `FormData`, so the request descriptor is not
- * serializable.
+ * `completeMediaUpload`. The API takes the media file's name and mime type from the first chunk
+ * (its `filename`, and the `Blob`'s type). The request body is `FormData`, so the request
+ * descriptor is not serializable.
  */
 export const uploadMediaChunk = /* @__PURE__ */ defineEndpoint(
 	(params: UploadMediaChunkParams): RequestDescriptor<MediaUploadInfo> => {
-		const { chunk, ...searchParams } = params;
+		const { chunk, filename, ...searchParams } = params;
 		const formData = new FormData();
-		formData.append("chunk", chunk);
+		if (filename != null) formData.append("chunk", chunk, filename);
+		else formData.append("chunk", chunk);
 		return {
 			method: "POST",
 			path: "/api/media/upload/chunk",
@@ -103,7 +121,11 @@ export const uploadMediaChunk = /* @__PURE__ */ defineEndpoint(
 	},
 );
 
-/** Completes a chunked upload, see `uploadMediaChunk`. Requires the "contributor" role. */
+/**
+ * Completes a chunked upload, see `uploadMediaChunk`. Requires the "contributor" role. `filename`
+ * overrides the file name of the first chunk, and is required (400 otherwise) when the first
+ * chunk had none.
+ */
 export const completeMediaUpload = /* @__PURE__ */ defineEndpoint(
 	(params: MediaParams & { filename?: string }): RequestDescriptor<MediaDetails> => {
 		const { mediaId, ...searchParams } = params;
