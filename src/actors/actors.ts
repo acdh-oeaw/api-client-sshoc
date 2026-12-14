@@ -162,7 +162,7 @@ export const reindexActors = /* @__PURE__ */ defineEndpoint(
 );
 
 /* ================================================================================================
- * Actor sources, i.e. external services where actors have ids, e.g. "ORCID".
+ * Actor sources, i.e. external services where actors have IDs, e.g. "ORCID".
  * ============================================================================================== */
 
 export type ActorSourceParams = { code: string };

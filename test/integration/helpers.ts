@@ -52,7 +52,7 @@ export async function getRejection(promise: Promise<unknown>): Promise<ErrorDeta
 	throw new Error("Expected request to fail.");
 }
 
-/** Resolves to the http status of a request, 200 if it succeeds. */
+/** Resolves to the HTTP status of a request, 200 if it succeeds. */
 export async function getStatus(promise: Promise<unknown>): Promise<number> {
 	try {
 		await promise;

@@ -2,7 +2,7 @@ import type { Actor, ActorRole } from "../actors/types.ts";
 import type { User } from "../users/types.ts";
 import type { Concept, ConceptPropertyType, ValuePropertyType } from "../vocabularies/types.ts";
 
-/** Shared item models. Stricter than the upstream spec: fields are only optional when the api omits them. */
+/** Shared item models. Stricter than the upstream spec: fields are only optional when the API omits them. */
 
 /** ISO 8601 date-time, e.g. "2026-12-04T13:19:40Z". */
 export type IsoDateTimeString = string;
@@ -48,7 +48,7 @@ export interface ValueProperty {
 }
 
 /**
- * Discriminated by `type.type`. Typescript does not narrow on nested discriminants, use
+ * Discriminated by `type.type`. TypeScript does not narrow on nested discriminants, use
  * `isConceptProperty` and `isValueProperty`.
  */
 export type Property = ConceptProperty | ValueProperty;
@@ -110,7 +110,7 @@ export interface RelatedItem {
 	label: string;
 	persistentId: string;
 	relation: ItemRelation;
-	/** Not in the openapi spec: persistent id of the workflow, for related steps. */
+	/** Not in the OpenAPI spec: persistent ID of the workflow, for related steps. */
 	workflowId?: string;
 }
 
@@ -194,7 +194,7 @@ export interface Workflow extends ItemDetailsBase<"workflow"> {
 }
 
 export interface Step extends ItemDetailsBase<"step"> {
-	/** Not in the openapi spec: substeps, in order. */
+	/** Not in the OpenAPI spec: substeps, in order. */
 	composedOf: Array<Step>;
 }
 
@@ -241,7 +241,7 @@ export interface ItemDifferences<TItem> {
 	other: ItemDiff;
 }
 
-/** The other item of `ItemDifferences`, of any category. Not in this form in the openapi spec. */
+/** The other item of `ItemDifferences`, of any category. Not in this form in the OpenAPI spec. */
 export interface ItemDiff {
 	accessibleAt: Array<UrlString | null>;
 	category: ItemCategoryWithStep;
@@ -269,7 +269,7 @@ export interface ItemDiff {
  * Item input (request bodies), shared by all categories.
  * ============================================================================================== */
 
-/** References an existing concept, by vocabulary and code, or by uri (verified against the api). */
+/** References an existing concept, by vocabulary and code, or by URI (verified against the API). */
 export type ConceptRef = { code: string; vocabulary: { code: string } } | { uri: UrlString };
 
 export interface ConceptPropertyInput {
@@ -289,12 +289,12 @@ export type PropertyInput = ConceptPropertyInput | ValuePropertyInput;
 export interface ItemMediaInput {
 	caption?: string;
 	concept?: ConceptRef;
-	/** Media needs to be uploaded or registered via the media api first. */
+	/** Media needs to be uploaded or registered via the media API first. */
 	info: { mediaId: string };
 }
 
 /**
- * Stricter than the openapi spec, verified against the api: `description` is required (400
+ * Stricter than the OpenAPI spec, verified against the API: `description` is required (400
  * otherwise), and so is `relation` on related items (500 otherwise).
  */
 export interface ItemInputBase {

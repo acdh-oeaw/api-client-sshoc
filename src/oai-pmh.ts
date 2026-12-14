@@ -1,4 +1,4 @@
-/** OAI-PMH repository (https://www.openarchives.org/OAI/openarchivesprotocol.html), as xml. */
+/** OAI-PMH repository (https://www.openarchives.org/OAI/openarchivesprotocol.html), as XML. */
 
 import { defineEndpoint } from "./endpoint.ts";
 import type { RequestDescriptor } from "./request.ts";
@@ -21,14 +21,14 @@ export type OaiPmhParams =
 	| { verb: "ListSets" }
 	| (Harvest & { verb: "ListIdentifiers" | "ListRecords" });
 
-/** Sends an OAI-PMH request, and returns the response xml. Protocol errors are returned as xml. */
+/** Sends an OAI-PMH request, and returns the response XML. Protocol errors are returned as XML. */
 export const getOaiPmh = /* @__PURE__ */ defineEndpoint(
 	(params: OaiPmhParams): RequestDescriptor<string> => {
 		return {
 			method: "GET",
 			path: "/api/oai-pmh/oai-pmh-repository.xml",
 			searchParams: { ...params },
-			/** The api responds with 406 to `accept: text/plain`. */
+			/** The API responds with 406 to `accept: text/plain`. */
 			headers: { accept: "application/xml" },
 			responseType: "text",
 		};

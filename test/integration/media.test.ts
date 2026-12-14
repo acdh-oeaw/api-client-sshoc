@@ -1,5 +1,5 @@
 /**
- * Media endpoints. Uploaded media which are not referenced by items are deleted by the api after
+ * Media endpoints. Uploaded media which are not referenced by items are deleted by the API after
  * a while; the test media source is deleted afterwards, which requires a moderator account.
  */
 

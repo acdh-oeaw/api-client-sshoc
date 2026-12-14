@@ -110,7 +110,7 @@ describe("tools, drafts as contributor", () => {
 		assert.equal(await getStatus(getTool(contributor, { persistentId, draft: true })), 404);
 	});
 
-	it("references concepts by uri", async () => {
+	it("references concepts by URI", async () => {
 		const { data } = await createTool(contributor, {
 			draft: true,
 			body: {

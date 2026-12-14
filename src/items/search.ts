@@ -31,7 +31,7 @@ export type SearchItemsParams<
 	TIncludeSteps extends boolean = boolean,
 > = {
 	/**
-	 * Enables solr query syntax in `q`.
+	 * Enables Solr query syntax in `q`.
 	 *
 	 * @default false
 	 */
@@ -57,7 +57,7 @@ export type SearchItemsParams<
 	q?: string;
 
 	/**
-	 * Not in the openapi spec: all fields indexed in solr can be queried via params prefixed with
+	 * Not in the OpenAPI spec: all fields indexed in Solr can be queried via params prefixed with
 	 * "d.". Dashes in field names need to be replaced with underscores. Solr query syntax is
 	 * supported, e.g. `"d.status": "(suggested OR ingested)"`.
 	 *
@@ -80,7 +80,7 @@ export type SearchItemsParams<
 	"d.curation-flag-relations"?: BooleanString;
 	"d.curation-flag-url"?: BooleanString;
 
-	/** Not in the openapi spec: facet filters. */
+	/** Not in the OpenAPI spec: facet filters. */
 	"f.activity"?: Array<string>;
 	"f.keyword"?: Array<string>;
 	"f.language"?: Array<string>;
@@ -101,7 +101,7 @@ interface SearchItemBase {
 	sources: Array<Source>;
 	status: ItemStatus;
 	thumbnailId?: string;
-	/** In the openapi spec, but not observed in responses. */
+	/** In the OpenAPI spec, but not observed in responses. */
 	version?: string;
 }
 

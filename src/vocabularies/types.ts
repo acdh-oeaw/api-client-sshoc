@@ -65,7 +65,7 @@ export interface ConceptDetails extends Concept {
 	relatedConcepts: Array<RelatedConcept>;
 }
 
-/** Reference to a related concept, by code and vocabulary, or by uri. */
+/** Reference to a related concept, by code and vocabulary, or by URI. */
 export type RelatedConceptInput = (
 	| { code: string; vocabulary: { code: string } }
 	| { uri: UrlString }

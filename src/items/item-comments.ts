@@ -1,11 +1,11 @@
-/** Comments on items, by persistent id, across versions. */
+/** Comments on items, by persistent ID, across versions. */
 
 import { defineEndpoint, jsonHeaders, path } from "../endpoint.ts";
 import type { RequestDescriptor } from "../request.ts";
 import type { ItemComment, ItemCommentInput } from "./types.ts";
 
 export type ItemCommentsParams = {
-	/** Persistent id of the item. */
+	/** Persistent ID of the item. */
 	persistentId: string;
 };
 

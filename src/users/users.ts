@@ -59,7 +59,7 @@ export interface NewPasswordInput {
 }
 
 /**
- * Changes a user's password. Requires the "administrator" role: the api allows changing one's own
+ * Changes a user's password. Requires the "administrator" role: the API allows changing one's own
  * password, but its security config only lets administrators send this request (403 otherwise).
  */
 export const updateUserPassword = /* @__PURE__ */ defineEndpoint(
@@ -76,7 +76,7 @@ export const updateUserPassword = /* @__PURE__ */ defineEndpoint(
 );
 
 /**
- * Changes a user's display name. Requires the "administrator" role: the api allows changing one's
+ * Changes a user's display name. Requires the "administrator" role: the API allows changing one's
  * own display name, but its security config only lets administrators send this request (403
  * otherwise).
  */

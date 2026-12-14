@@ -36,7 +36,7 @@ export interface ActorRole {
 }
 
 export interface ActorInput {
-	/** Actors the actor is affiliated with, by id. */
+	/** Actors the actor is affiliated with, by ID. */
 	affiliations?: Array<{ id: number }>;
 	email?: string;
 	externalIds?: Array<{ identifier: string; identifierService: { code: string } }>;
@@ -62,7 +62,7 @@ export interface ActorRoleInput {
 export interface ActorHistoryEntry {
 	actor?: ActorInput;
 	dateCreated: IsoDateTimeString;
-	/** The merged actor, as json string. */
+	/** The merged actor, as JSON string. */
 	history: string;
 	id: number;
 }

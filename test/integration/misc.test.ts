@@ -188,7 +188,7 @@ describe("collections", { skip: moderatorCredentials == null }, () => {
 			body: { ...body, containedItems: [first], visible: false },
 		});
 		assert.equal(updated.visible, false);
-		/** Invisible collections are not listed, but can still be read by id. */
+		/** Invisible collections are not listed, but can still be read by ID. */
 		const { data: listed } = await getCollections(anonymous, { perpage: 100 });
 		assert.ok(!listed.collections.some((collection) => collection.id === id));
 		assert.equal(await getStatus(getCollection(anonymous, { id })), 200);

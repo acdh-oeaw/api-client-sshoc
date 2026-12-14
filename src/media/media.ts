@@ -1,5 +1,5 @@
 /**
- * Media files, uploaded or imported from urls, and media sources. Media are referenced in items
+ * Media files, uploaded or imported from URLs, and media sources. Media are referenced in items
  * by `mediaId`; media not referenced by any item are deleted after a while.
  */
 
@@ -112,8 +112,8 @@ export const completeMediaUpload = /* @__PURE__ */ defineEndpoint(
 );
 
 /**
- * Registers a media file by url, e.g. a video. Requires the "contributor" role. Depending on its
- * media source, the api stores a reference or a copy.
+ * Registers a media file by URL, e.g. a video. Requires the "contributor" role. Depending on its
+ * media source, the API stores a reference or a copy.
  */
 export const importMedia = /* @__PURE__ */ defineEndpoint(
 	(params: { body: { sourceUrl: UrlString } }): RequestDescriptor<MediaDetails> => {

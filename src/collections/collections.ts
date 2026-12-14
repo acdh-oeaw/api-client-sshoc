@@ -20,7 +20,7 @@ export interface CollectionItem {
 	/** Comment of the suggestion. */
 	comment?: string;
 	description: string;
-	/** Id of the collection item, e.g. to approve a suggestion. */
+	/** ID of the collection item, e.g. to approve a suggestion. */
 	id: number;
 	persistentId: string;
 	/** Not yet approved by the owner. */
@@ -57,11 +57,11 @@ export interface Collection extends CollectionSummary {
 }
 
 /**
- * Stricter than the openapi spec, verified against the api: `description` is required (500
+ * Stricter than the OpenAPI spec, verified against the API: `description` is required (500
  * otherwise).
  */
 export interface CollectionInput {
-	/** Persistent ids of the items. */
+	/** Persistent IDs of the items. */
 	containedItems?: Array<string>;
 	contributors?: Array<{ actor: { id: number }; role: { code: string } }>;
 	description: string;
@@ -69,7 +69,7 @@ export interface CollectionInput {
 	title: string;
 	/**
 	 * Lists and search results only include visible collections. Not access control: any
-	 * collection can be read by id with `getCollection`.
+	 * collection can be read by ID with `getCollection`.
 	 *
 	 * @default false
 	 */
@@ -178,7 +178,7 @@ export const reviewCollectionSuggestion = /* @__PURE__ */ defineEndpoint(
 	(
 		params: CollectionParams & {
 			body: { action: "APPROVE" | "REJECT" };
-			/** Id of the collection item, see `CollectionItem["id"]`. */
+			/** ID of the collection item, see `CollectionItem["id"]`. */
 			suggestionId: number;
 		},
 	): RequestDescriptor<undefined> => {

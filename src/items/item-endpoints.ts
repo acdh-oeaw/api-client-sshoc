@@ -3,7 +3,7 @@
  * materials, workflows) and workflow steps. Not public: each category module exports its
  * endpoints, e.g. `getDataset`.
  *
- * Permissions and review flow (not in the openapi spec, verified against the api):
+ * Permissions and review flow (not in the OpenAPI spec, verified against the API):
  *
  * - reading approved items is public
  * - creating and updating requires the "contributor" role, items created or updated by
@@ -185,14 +185,14 @@ export type GetItemHistoryParams<TLocator extends Locator> = TLocator & {
 };
 
 export type MergeParams = {
-	/** Persistent ids of the items to merge, of any category. */
+	/** Persistent IDs of the items to merge, of any category. */
 	with: Array<string>;
 };
 
 export type DiffParams = {
 	/** Version to compare, defaults to the current version of `with`. */
 	otherVersionId?: number;
-	/** Persistent id of the item to compare with, of any category. */
+	/** Persistent ID of the item to compare with, of any category. */
 	with: string;
 };
 
@@ -272,7 +272,7 @@ export function defineUpdateItem<R extends AnyItemResource>(
 }
 
 /**
- * Like update, but only changes fields included in the body. Not available in browsers: the api
+ * Like update, but only changes fields included in the body. Not available in browsers: the API
  * does not allow `PATCH` in cross-origin requests.
  */
 export function definePatchItem<R extends AnyItemResource>(

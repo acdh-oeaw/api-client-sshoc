@@ -47,7 +47,7 @@ describe("getErrorDetails", () => {
 		assert.deepEqual(details?.fieldErrors, []);
 	});
 
-	it("reads spring default errors", async () => {
+	it("reads Spring default errors", async () => {
 		const body = {
 			timestamp: "2026-12-12T11:40:57.011+00:00",
 			status: 403,

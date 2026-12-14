@@ -80,8 +80,8 @@ export type EoscAuthorizationUrlParams = {
 };
 
 /**
- * Returns the url to start an EOSC sign-in, to navigate to in the browser. After sign-in, the api
- * redirects to one of the given urls, with a token to exchange with `exchangeOAuthToken`, or
+ * Returns the URL to start an EOSC sign-in, to navigate to in the browser. After sign-in, the API
+ * redirects to one of the given URLs, with a token to exchange with `exchangeOAuthToken`, or
  * `exchangeOAuthRegistrationToken` for first sign-ins.
  */
 export function getEoscAuthorizationUrl(

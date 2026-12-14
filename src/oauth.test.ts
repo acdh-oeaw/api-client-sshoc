@@ -12,8 +12,8 @@ import { resolveUrl } from "./request.ts";
 
 const baseUrl = "https://api.test";
 
-describe("oauth", () => {
-	it("creates the eosc authorization url", () => {
+describe("OAuth", () => {
+	it("creates the EOSC authorization URL", () => {
 		const url = getEoscAuthorizationUrl(
 			{ baseUrl },
 			{
@@ -59,7 +59,7 @@ describe("oauth", () => {
 });
 
 describe("oai-pmh", () => {
-	it("sends the verb and its params, accepting xml", () => {
+	it("sends the verb and its params, accepting XML", () => {
 		const request = getOaiPmh.request({ verb: "ListRecords", metadataPrefix: "oai_dc" });
 		assert.equal(
 			resolveUrl({ baseUrl }, request).toString(),

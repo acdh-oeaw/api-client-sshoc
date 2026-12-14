@@ -90,14 +90,14 @@ export const deleteItemRelation = /* @__PURE__ */ defineEndpoint(
 export type ItemRelatedItemParams = {
 	/**
 	 * Relate the current user's draft (subject) to an item, without creating new versions. Do not
-	 * relate two drafts: the api then fails to read the subject draft (500).
+	 * relate two drafts: the API then fails to read the subject draft (500).
 	 *
 	 * @default false
 	 */
 	draft?: boolean;
-	/** Persistent id of the related item. */
+	/** Persistent ID of the related item. */
 	objectId: string;
-	/** Persistent id of the item. */
+	/** Persistent ID of the item. */
 	subjectId: string;
 };
 

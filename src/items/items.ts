@@ -67,7 +67,7 @@ export const getDeletedItems = /* @__PURE__ */ defineEndpoint(
 );
 
 export type GetSourceItemsParams = PaginationParams & {
-	/** Id of the source (not the item source), see `getSources`. */
+	/** ID of the source (not the item source), see `getSources`. */
 	sourceId: number;
 };
 
@@ -85,11 +85,11 @@ export const getSourceItems = /* @__PURE__ */ defineEndpoint(
 );
 
 export type GetSourceItemsBySourceItemIdParams = GetSourceItemsParams & {
-	/** Id of the item at the source. */
+	/** ID of the item at the source. */
 	sourceItemId: string;
 };
 
-/** Lists the items harvested from a source with the given id at the source. */
+/** Lists the items harvested from a source with the given ID at the source. */
 export const getSourceItemsBySourceItemId = /* @__PURE__ */ defineEndpoint(
 	(params: GetSourceItemsBySourceItemIdParams): RequestDescriptor<ItemList> => {
 		const { sourceId, sourceItemId, ...searchParams } = params;

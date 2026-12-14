@@ -62,7 +62,7 @@ export const exportVocabulary = /* @__PURE__ */ defineEndpoint(
 
 function createVocabularyFormData(code: string, file: Blob): FormData {
 	const formData = new FormData();
-	/** The api reads the vocabulary code from the file name. */
+	/** The API reads the vocabulary code from the file name. */
 	formData.append("ttl", file, `${code}.ttl`);
 	return formData;
 }
@@ -187,7 +187,7 @@ export const getConcept = /* @__PURE__ */ defineEndpoint(
  * Adds a concept to an open vocabulary. Requires the "contributor" role. Concepts are created as
  * candidates by default, which moderators approve with `commitConcept`.
  *
- * The vocabulary must be allowed by a property type, otherwise the api fails to index the concept
+ * The vocabulary must be allowed by a property type, otherwise the API fails to index the concept
  * (500).
  */
 export const createConcept = /* @__PURE__ */ defineEndpoint(
@@ -237,7 +237,7 @@ export const commitConcept = /* @__PURE__ */ defineEndpoint(
 
 /**
  * Deletes a concept. Requires the "moderator" role. Remove its related concepts first (with
- * `updateConcept`), the api fails otherwise (500).
+ * `updateConcept`), the API fails otherwise (500).
  */
 export const deleteConcept = /* @__PURE__ */ defineEndpoint(
 	(

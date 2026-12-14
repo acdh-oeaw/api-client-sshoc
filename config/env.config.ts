@@ -1,6 +1,6 @@
 /**
  * Environment variables for the integration tests (`pnpm run test:integration`), which create,
- * update and delete items, so must never run against the production api.
+ * update and delete items, so must never run against the production API.
  */
 
 import { createEnv, ValidationError } from "@acdh-oeaw/validate-env/runtime";

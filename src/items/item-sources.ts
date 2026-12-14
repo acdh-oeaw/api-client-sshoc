@@ -1,5 +1,5 @@
 /**
- * Item sources, i.e. external services where items have ids, e.g. "GitHub", referenced in
+ * Item sources, i.e. external services where items have IDs, e.g. "GitHub", referenced in
  * `externalIds` of items.
  */
 

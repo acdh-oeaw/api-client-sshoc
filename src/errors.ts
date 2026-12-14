@@ -1,11 +1,11 @@
 /**
- * Error details from api error responses.
+ * Error details from API error responses.
  *
  * The backend responds with different error bodies (see `MarketplaceExceptionHandler.java`):
  *
  * - validation errors (400): `{ timestamp, status, errors: [{ field, code, args, message }] }`
  * - most other errors: `{ timestamp, status, error }`
- * - errors from spring itself, e.g. 403 for a missing or invalid token:
+ * - errors from Spring itself, e.g. 403 for a missing or invalid token:
  *   `{ timestamp, status, error, path }`
  * - an empty body, e.g. 404
  * - a plain text body
@@ -28,7 +28,7 @@ interface ValidationErrorBody {
 	timestamp: string;
 }
 
-/** `ErrorResponse` in the backend, and spring's default error body (with `path`). */
+/** `ErrorResponse` in the backend, and Spring's default error body (with `path`). */
 interface MessageErrorBody {
 	error: string | null;
 	path?: string;
@@ -42,7 +42,7 @@ export interface ErrorDetails {
 	/** Error message, `null` for validation errors and empty error responses. */
 	message: string | null;
 	status: number;
-	/** Raw response body, parsed as json if possible. */
+	/** Raw response body, parsed as JSON if possible. */
 	body: unknown;
 }
 

@@ -22,7 +22,7 @@ function createMockFetch(createResponse: (request: Request) => Response | Promis
 const tool = { category: "tool-or-service", label: "Tool", persistentId: "abc" };
 
 describe("tools", () => {
-	it("creates a tool with a json body", async () => {
+	it("creates a tool with a JSON body", async () => {
 		const mock = createMockFetch(() => Response.json(tool));
 		const config: Config = { baseUrl, fetch: mock.fetch, headers: { authorization: "Bearer t" } };
 
@@ -63,7 +63,7 @@ describe("tools", () => {
 		assert.equal(mock.requests.length, 2);
 	});
 
-	it("updates a tool, encoding the persistent id", async () => {
+	it("updates a tool, encoding the persistent ID", async () => {
 		const mock = createMockFetch(() => Response.json(tool));
 		const config: Config = { baseUrl, fetch: mock.fetch };
 

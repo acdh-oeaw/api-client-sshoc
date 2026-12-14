@@ -57,7 +57,7 @@ export const updateDataset = /* @__PURE__ */ defineUpdateItem(resource);
 
 /**
  * Like `update`, but only changes the fields included in the body. Not available in browsers:
- * the api does not allow `PATCH` in cross-origin requests.
+ * the API does not allow `PATCH` in cross-origin requests.
  */
 export const patchDataset = /* @__PURE__ */ definePatchItem(resource);
 

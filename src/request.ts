@@ -36,7 +36,7 @@ export interface ApiResponse<TData, THeaders extends string = never> {
  *
  * Execute with `send(config, descriptor)`, or with a custom executor: a function generic in
  * `TData` and `THeaders` accepting a `RequestDescriptor<TData, THeaders>` infers the response
- * type. Custom executors need to handle `body` (json-encode, except `FormData`), `responseType`
+ * type. Custom executors need to handle `body` (JSON-encode, except `FormData`), `responseType`
  * and `responseHeaders`.
  */
 export interface RequestDescriptor<TData, THeaders extends string = never> {
@@ -45,7 +45,7 @@ export interface RequestDescriptor<TData, THeaders extends string = never> {
 	path: string;
 	searchParams?: SearchParams;
 	/**
-	 * Request body: json-serializable data, sent with `content-type: application/json`, or
+	 * Request body: JSON-serializable data, sent with `content-type: application/json`, or
 	 * `FormData` for file uploads, which is not serializable.
 	 */
 	body?: unknown;
@@ -105,7 +105,7 @@ export async function send<TData, THeaders extends string = never>(
 	const init = {
 		headers,
 		method: descriptor.method.toLowerCase() as Lowercase<RequestDescriptor<TData>["method"]>,
-		/** `request` json-encodes plain objects and arrays. */
+		/** `request` JSON-encodes plain objects and arrays. */
 		...(descriptor.body !== undefined ? { body: descriptor.body as RequestBody } : {}),
 		...(config.fetch != null ? { fetch: config.fetch } : {}),
 		...(retries != null ? { retries } : {}),
