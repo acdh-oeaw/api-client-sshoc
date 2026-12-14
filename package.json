@@ -16,8 +16,6 @@
 		".": "./dist/index.mjs"
 	},
 	"scripts": {
-		"api:generate": "node ./scripts/generate-api-types.ts && oxfmt ./src/generated",
-		"api:update": "node ./scripts/generate-api-types.ts --fetch && oxfmt ./openapi ./src/generated",
 		"build": "tsdown",
 		"changeset:add": "changeset add",
 		"changeset:status": "changeset status --verbose",
@@ -27,6 +25,8 @@
 		"format:fix": "oxfmt",
 		"lint:check": "oxlint",
 		"lint:fix": "oxlint --fix",
+		"openapi:check": "node ./scripts/check-openapi.ts",
+		"openapi:update": "node ./scripts/check-openapi.ts --update && oxfmt ./openapi",
 		"prepublishOnly": "run-s validate build",
 		"test": "node --test \"./src/**/*.test.ts\"",
 		"test:integration": "node --env-file-if-exists=./.env --test --test-concurrency=1 \"./test/integration/**/*.test.ts\"",

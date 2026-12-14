@@ -1,0 +1,60 @@
+name: API drift
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+on:
+  workflow_dispatch:
+
+jobs:
+  openapi:
+    name: Compare the upstream openapi document with the snapshot
+    runs-on: ubuntu-24.04
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm and Node.js
+        uses: pnpm/setup@v3
+        with:
+          cache: true
+          require-lockfile: true
+
+      - name: Diff openapi document
+        run: pnpm run openapi:check
+
+  integration:
+    name: Run integration tests against the dev API
+    runs-on: ubuntu-24.04
+
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm and Node.js
+        uses: pnpm/setup@v3
+        with:
+          cache: true
+          require-lockfile: true
+
+      - name: Run integration tests
+        # Unset secrets resolve to empty strings, which fail env validation for the optional
+        # moderator account, so unset them instead.
+        run: |
+          [ -n "$SSHOC_API_MODERATOR_USER" ] || unset SSHOC_API_MODERATOR_USER SSHOC_API_MODERATOR_PASSWORD
+          pnpm run test:integration
+        env:
+          SSHOC_API_BASE_URL:
+            ${{ vars.SSHOC_API_BASE_URL || 'https://sshoc-marketplace-api.acdh-dev.oeaw.ac.at' }}
+          SSHOC_API_USER: ${{ secrets.SSHOC_API_USER }}
+          SSHOC_API_PASSWORD: ${{ secrets.SSHOC_API_PASSWORD }}
+          SSHOC_API_MODERATOR_USER: ${{ secrets.SSHOC_API_MODERATOR_USER }}
+          SSHOC_API_MODERATOR_PASSWORD: ${{ secrets.SSHOC_API_MODERATOR_PASSWORD }}
