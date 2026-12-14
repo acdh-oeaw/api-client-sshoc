@@ -1,5 +1,22 @@
 # @acdh-oeaw/api-client-sshoc
 
+## 0.4.0
+
+### Minor Changes
+
+- [#10](https://github.com/acdh-oeaw/api-client-sshoc/pull/10)
+  [`d0e4c80`](https://github.com/acdh-oeaw/api-client-sshoc/commit/d0e4c80cb024fc528fbef8a519fef3538b8380e8)
+  Thanks [@stefanprobst](https://github.com/stefanprobst)! - Split property type inputs, verified
+  against the API:
+
+  - `PropertyTypeInput` (for `createPropertyType`) is a union discriminated by `type`, with `type`
+    and `label` required: `allowedVocabularies` is only allowed for "concept" property types, the
+    API rejects it for other types, even when empty.
+  - `updatePropertyType` takes the new `PropertyTypeUpdateInput`, with `label` required: the API
+    replaces `label`, `groupName` and `hidden`, clearing omitted ones.
+  - Document that `PropertyType.allowedVocabularies` is only meaningful for "concept" property
+    types, and that `searchConcepts` `types` takes codes of "concept" property types.
+
 ## 0.3.0
 
 ### Minor Changes
