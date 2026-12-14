@@ -18,3 +18,8 @@ against the backend:
 - `uploadMediaChunk` accepts a `filename` for the first chunk, which the API uses as the media
   file's name unless `completeMediaUpload` overrides it. Without it, chunks sent as `Blob` were
   named "blob".
+- Empty strings in search params are dropped, also in arrays, like `null` and `undefined`. The API
+  treats them as filters, e.g. `f.keyword=` matches nothing.
+- `SearchItemsParams` accepts any `d.*` param, e.g. property types like `d.keyword`, and `d.status`
+  accepts Solr query syntax.
+- The unchanged-date marker in item diffs is documented as "0001-01-01T00:00:00Z".

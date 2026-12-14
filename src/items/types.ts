@@ -248,7 +248,7 @@ export interface ItemHistoryEntry<
  * - `label`, `description`, `source` and `thumbnail` are `null` or missing
  * - `version` and `sourceItemId` are "unaltered"
  * - array entries are `null`, at the same index
- * - dates are "0000-01-01T00:00:00Z"
+ * - dates are "0001-01-01T00:00:00Z" (year 0, which the backend formats as year of era 1)
  */
 export interface ItemDifferences<TItem> {
 	equal: boolean;
