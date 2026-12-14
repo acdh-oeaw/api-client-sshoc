@@ -14,6 +14,11 @@ export const valuePropertyTypeKinds = ["boolean", "date", "float", "int", "strin
 export type ValuePropertyTypeKind = (typeof valuePropertyTypeKinds)[number];
 
 interface PropertyTypeBase {
+	/**
+	 * Vocabularies whose concepts are allowed as values, only meaningful for "concept" property
+	 * types. Empty for other types, unless set with `updatePropertyType`, which does not check the
+	 * type.
+	 */
 	allowedVocabularies: Array<Vocabulary>;
 	code: string;
 	/** Missing when not set. */
@@ -81,17 +86,49 @@ export interface ConceptInput {
 	uri?: UrlString;
 }
 
-export interface PropertyTypeInput {
-	/**
-	 * Codes of the vocabularies allowed for "concept" property types. Must be omitted for other
-	 * types, even when empty (400 otherwise).
-	 */
-	allowedVocabularies?: Array<string>;
+interface PropertyTypeInputBase {
 	code: string;
 	groupName?: string;
+	/** @default false */
 	hidden?: boolean;
-	label?: string;
+	label: string;
+	/** Position, starting at 1, defaults to the end. */
 	ord?: number;
-	/** Immutable after creation. */
+}
+
+export interface ConceptPropertyTypeInput extends PropertyTypeInputBase {
+	/** Codes of the vocabularies whose concepts are allowed as values. */
+	allowedVocabularies?: Array<string>;
+	type: "concept";
+}
+
+export interface ValuePropertyTypeInput extends PropertyTypeInputBase {
+	/** Not allowed for other types than "concept", even when empty (400 otherwise). */
+	allowedVocabularies?: never;
+	type: ValuePropertyTypeKind;
+}
+
+/** Input of `createPropertyType`, discriminated by `type`. */
+export type PropertyTypeInput = ConceptPropertyTypeInput | ValuePropertyTypeInput;
+
+/**
+ * Input of `updatePropertyType`. Replaces `label`, `groupName` and `hidden`, so omitted ones are
+ * cleared (`hidden` resets to `false`), while omitted `allowedVocabularies` and `ord` are kept.
+ */
+export interface PropertyTypeUpdateInput {
+	/**
+	 * Replaces the allowed vocabularies, only meaningful for "concept" property types. Unlike
+	 * `createPropertyType`, the API does not reject them for other types.
+	 */
+	allowedVocabularies?: Array<string>;
+	/** Ignored, the code in the path identifies the property type. */
+	code?: string;
+	groupName?: string;
+	/** @default false */
+	hidden?: boolean;
+	label: string;
+	/** Position, starting at 1. */
+	ord?: number;
+	/** Immutable, must match the current type if given (400 otherwise). */
 	type?: PropertyType["type"];
 }

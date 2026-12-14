@@ -23,7 +23,7 @@ import {
 	getVocabulary,
 	uploadMedia,
 	type Config,
-	type PropertyType,
+	type PropertyTypeInput,
 } from "../../src/index.ts";
 import { getStatus, login, moderatorCredentials } from "./helpers.ts";
 
@@ -49,17 +49,10 @@ async function seedVocabulary(moderator: Config, code: string, closed: boolean):
 	console.log(`Created vocabulary "${code}".`);
 }
 
-/** Property type as on the dev API, `vocabulary` for "concept" property types. */
-interface PropertyTypeSeed {
-	code: string;
-	groupName: string;
-	label: string;
-	type: PropertyType["type"];
-	vocabulary?: string;
-}
-
-async function seedPropertyType(moderator: Config, seed: PropertyTypeSeed): Promise<void> {
-	const { code, groupName, label, type, vocabulary } = seed;
+/** Seeds a property type as on the dev API, recreating it when its type or vocabularies differ. */
+async function seedPropertyType(moderator: Config, input: PropertyTypeInput): Promise<void> {
+	const { code, type } = input;
+	const vocabularies = input.type === "concept" ? (input.allowedVocabularies ?? []) : [];
 	const existing = await getPropertyType(moderator, { code }).then(
 		({ data }) => data,
 		() => null,
@@ -67,7 +60,9 @@ async function seedPropertyType(moderator: Config, seed: PropertyTypeSeed): Prom
 	if (existing != null) {
 		if (
 			existing.type === type &&
-			(vocabulary == null || existing.allowedVocabularies.some((v) => v.code === vocabulary))
+			vocabularies.every((vocabulary) => {
+				return existing.allowedVocabularies.some(({ code }) => code === vocabulary);
+			})
 		) {
 			return;
 		}
@@ -75,15 +70,7 @@ async function seedPropertyType(moderator: Config, seed: PropertyTypeSeed): Prom
 		await deletePropertyType(moderator, { code, force: true });
 		console.log(`Deleted property type "${code}" of type "${existing.type}", and its properties.`);
 	}
-	await createPropertyType(moderator, {
-		body: {
-			code,
-			label,
-			type,
-			groupName,
-			...(vocabulary != null ? { allowedVocabularies: [vocabulary] } : {}),
-		},
-	});
+	await createPropertyType(moderator, { body: input });
 	console.log(`Created property type "${code}".`);
 }
 
@@ -132,14 +119,14 @@ async function main(): Promise<void> {
 		label: "Mode of use",
 		type: "concept",
 		groupName: "Categorisation",
-		vocabulary: "invocation-type",
+		allowedVocabularies: ["invocation-type"],
 	});
 	await seedPropertyType(moderator, {
 		code: "keyword",
 		label: "Keyword",
 		type: "concept",
 		groupName: "Categorisation",
-		vocabulary: "sshoc-keyword",
+		allowedVocabularies: ["sshoc-keyword"],
 	});
 	await seedPropertyType(moderator, {
 		code: "terms-of-use",

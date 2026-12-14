@@ -9,6 +9,7 @@ import type {
 	ConceptRelation,
 	PropertyType,
 	PropertyTypeInput,
+	PropertyTypeUpdateInput,
 	Vocabulary,
 	VocabularyDetails,
 } from "./types.ts";
@@ -300,7 +301,7 @@ export type SearchConceptsParams = PaginationParams & {
 	/** @default "score" */
 	order?: "label" | "score";
 	q?: string;
-	/** Property type codes, e.g. "keyword". */
+	/** Codes of "concept" property types, e.g. "keyword", other types have no concepts. */
 	types?: Array<string>;
 
 	/** Not in the OpenAPI spec: filters on candidate status, see `facets.candidate` in the response. */
@@ -393,7 +394,9 @@ export const createPropertyType = /* @__PURE__ */ defineEndpoint(
 
 /** Updates a property type, its `type` is immutable. Requires the "moderator" role. */
 export const updatePropertyType = /* @__PURE__ */ defineEndpoint(
-	(params: PropertyTypeParams & { body: PropertyTypeInput }): RequestDescriptor<PropertyType> => {
+	(
+		params: PropertyTypeParams & { body: PropertyTypeUpdateInput },
+	): RequestDescriptor<PropertyType> => {
 		return {
 			method: "PUT",
 			path: path`/api/property-types/${params.code}`,

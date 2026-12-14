@@ -2,7 +2,8 @@ import * as assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { send } from "../request.ts";
-import { createVocabulary, exportVocabulary } from "./vocabularies.ts";
+import type { PropertyTypeInput } from "./types.ts";
+import { createPropertyType, createVocabulary, exportVocabulary } from "./vocabularies.ts";
 
 const baseUrl = "https://api.test";
 
@@ -56,5 +57,34 @@ describe("vocabularies", () => {
 		});
 		assert.ok(data instanceof Blob);
 		assert.equal(await data.text(), "bytes");
+	});
+
+	it("only allows vocabularies for concept property types", async () => {
+		const bodies: Array<unknown> = [];
+		const config = {
+			baseUrl,
+			async fetch(input: Request | URL | string, init?: RequestInit) {
+				bodies.push(await new Request(input, init).json());
+				return Response.json({});
+			},
+		};
+
+		const concept: PropertyTypeInput = {
+			code: "keyword",
+			label: "Keyword",
+			type: "concept",
+			allowedVocabularies: ["sshoc-keyword"],
+		};
+		// @ts-expect-error The API rejects vocabularies for other types than "concept".
+		const value: PropertyTypeInput = {
+			code: "terms-of-use",
+			label: "Terms of use",
+			type: "string",
+			allowedVocabularies: [],
+		};
+		await createPropertyType(config, { body: concept });
+		await createPropertyType(config, { body: value });
+
+		assert.deepEqual(bodies, [concept, value]);
 	});
 });
