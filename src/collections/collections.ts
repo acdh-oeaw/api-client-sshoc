@@ -188,6 +188,7 @@ export const reviewCollectionSuggestion = /* @__PURE__ */ defineEndpoint(
 			body: params.body,
 			headers: jsonHeaders,
 			responseType: "void",
+			retries: 0,
 		};
 	},
 );

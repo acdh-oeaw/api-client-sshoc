@@ -267,6 +267,8 @@ export function defineUpdateItem<R extends AnyItemResource>(
 			body,
 			headers: jsonHeaders,
 			responseType: "json",
+			/** Not idempotent, each update creates a new version. */
+			retries: 0,
 		};
 	});
 }
@@ -288,6 +290,8 @@ export function definePatchItem<R extends AnyItemResource>(
 			body,
 			headers: jsonHeaders,
 			responseType: "json",
+			/** Not idempotent, each update creates a new version. */
+			retries: 0,
 		};
 	});
 }
@@ -355,6 +359,8 @@ export function defineRevertItemVersion<R extends AnyItemResource>(
 			method: "PUT",
 			path: `${resource.itemPath(locator as LocatorOf<R>)}/versions/${String(versionId)}/revert`,
 			responseType: "json",
+			/** Not idempotent, each revert creates a new version. */
+			retries: 0,
 		};
 	});
 }

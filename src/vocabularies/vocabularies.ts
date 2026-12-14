@@ -91,6 +91,7 @@ export const createVocabulary = /* @__PURE__ */ defineEndpoint(
 			searchParams,
 			body: createVocabularyFormData(code, file),
 			responseType: "json",
+			timeout: false,
 			retries: 0,
 		};
 	},
@@ -118,6 +119,7 @@ export const updateVocabulary = /* @__PURE__ */ defineEndpoint(
 			searchParams,
 			body: createVocabularyFormData(code, file),
 			responseType: "json",
+			timeout: false,
 		};
 	},
 );
@@ -432,6 +434,7 @@ export const reorderPropertyTypes = /* @__PURE__ */ defineEndpoint(
 			body: params.body,
 			headers: jsonHeaders,
 			responseType: "void",
+			retries: 0,
 		};
 	},
 );

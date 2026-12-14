@@ -23,6 +23,7 @@ export const getMediaFile = /* @__PURE__ */ defineEndpoint(
 			method: "GET",
 			path: path`/api/media/download/${params.mediaId}`,
 			responseType: "blob",
+			timeout: false,
 		};
 	},
 );
@@ -34,6 +35,7 @@ export const getMediaThumbnail = /* @__PURE__ */ defineEndpoint(
 			method: "GET",
 			path: path`/api/media/thumbnail/${params.mediaId}`,
 			responseType: "blob",
+			timeout: false,
 		};
 	},
 );
@@ -58,6 +60,7 @@ export const uploadMedia = /* @__PURE__ */ defineEndpoint(
 			path: "/api/media/upload/full",
 			body: formData,
 			responseType: "json",
+			timeout: false,
 			retries: 0,
 		};
 	},
@@ -94,6 +97,8 @@ export const uploadMediaChunk = /* @__PURE__ */ defineEndpoint(
 			searchParams,
 			body: formData,
 			responseType: "json",
+			retries: 0,
+			timeout: false,
 		};
 	},
 );
@@ -107,6 +112,7 @@ export const completeMediaUpload = /* @__PURE__ */ defineEndpoint(
 			path: path`/api/media/upload/complete/${mediaId}`,
 			searchParams,
 			responseType: "json",
+			retries: 0,
 		};
 	},
 );
