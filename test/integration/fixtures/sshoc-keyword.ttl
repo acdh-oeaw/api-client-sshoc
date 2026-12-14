@@ -1,0 +1,15 @@
+# Subset of https://vocabs.sshopencloud.eu/vocabularies/sshomp-keyword/, for seeding local instances.
+@prefix : <https://vocabs.sshopencloud.eu/vocabularies/sshomp-keyword/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+<https://vocabs.sshopencloud.eu/vocabularies/sshomp-keyword/> a skos:ConceptScheme ;
+	dcterms:title "Keywords from SSHOMP"@en .
+
+:data a skos:Concept ;
+	skos:inScheme <https://vocabs.sshopencloud.eu/vocabularies/sshomp-keyword/> ;
+	skos:prefLabel "data"@en .
+
+:corpus a skos:Concept ;
+	skos:inScheme <https://vocabs.sshopencloud.eu/vocabularies/sshomp-keyword/> ;
+	skos:prefLabel "corpus"@en .

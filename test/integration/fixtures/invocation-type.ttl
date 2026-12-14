@@ -1,0 +1,15 @@
+# Subset of https://vocabs.sshopencloud.eu/vocabularies/invocation-type/, for seeding local instances.
+@prefix : <https://vocabs.sshopencloud.eu/vocabularies/invocation-type/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+:invocationTypeScheme a skos:ConceptScheme ;
+	dcterms:title "Invocation type"@en .
+
+:commandLine a skos:Concept ;
+	skos:inScheme :invocationTypeScheme ;
+	skos:prefLabel "Command line"@en .
+
+:webApplication a skos:Concept ;
+	skos:inScheme :invocationTypeScheme ;
+	skos:prefLabel "Web application"@en .
