@@ -137,7 +137,8 @@ interface MediaDetailsBase {
 	category: MediaCategory;
 	hasThumbnail: boolean;
 	mediaId: string;
-	mimeType: string;
+	/** Missing when the API cannot determine it, e.g. for uploads without content type. */
+	mimeType?: string;
 }
 
 export interface UploadedMediaDetails extends MediaDetailsBase {

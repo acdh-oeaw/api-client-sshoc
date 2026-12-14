@@ -63,7 +63,9 @@ export const updatePublication = /* @__PURE__ */ defineUpdateItem(resource);
 export const patchPublication = /* @__PURE__ */ definePatchItem(resource);
 
 /**
- * Deletes a publication. Requires the "moderator" role, also for drafts.
+ * Deletes a publication. Requires the "moderator" role, also for drafts, unlike other categories.
+ * Contributors cannot delete their drafts (403), and moderators only find their own drafts, so
+ * contributors' publication drafts cannot be deleted.
  *
  * Only drafts are removed. Suggested or ingested publications are refused, i.e. get status
  * "disapproved"; other publications, including refused ones, are marked as deleted and respond with
@@ -86,7 +88,7 @@ export const revertPublicationVersion = /* @__PURE__ */ defineRevertItemVersion(
 /** Returns a version of a publication, see `getPublicationHistory`. */
 export const getPublicationVersion = /* @__PURE__ */ defineGetItemVersion(resource);
 
-/** Deletes a version of a publication. */
+/** Deletes a version of a publication. Requires the "moderator" role, unlike other categories. */
 export const deletePublicationVersion = /* @__PURE__ */ defineDeleteItemVersion(resource);
 
 /** Returns all versions of a publication, most recent first. */

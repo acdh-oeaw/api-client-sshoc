@@ -26,7 +26,9 @@ import {
 	searchCollections,
 	suggestCollectionItem,
 	updateCollection,
+	updateCollectionRecommended,
 	updateSource,
+	uploadMedia,
 	type Config,
 } from "../../src/index.ts";
 import {
@@ -196,6 +198,47 @@ describe("collections", { skip: moderatorCredentials == null }, () => {
 		await deleteCollection(contributor, { id });
 		collections.delete(id);
 		assert.equal(await getStatus(getCollection(contributor, { id })), 404);
+	});
+
+	it("references thumbnails, and sets the recommended flag as moderator", async () => {
+		/** 1x1 transparent png. */
+		const png = Uint8Array.from(
+			atob(
+				"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==",
+			),
+			(char) => char.charCodeAt(0),
+		);
+		const { data: media } = await uploadMedia(contributor, {
+			file: new Blob([png], { type: "image/png" }),
+			filename: "api-client-sshoc-test.png",
+		});
+
+		const { data: collection } = await createCollection(contributor, {
+			body: {
+				title: `${labelPrefix} collection`,
+				description: "Created by the api-client-sshoc integration tests, will be deleted.",
+				thumbnail: { info: { mediaId: media.mediaId }, caption: "Test caption." },
+				visible: true,
+			},
+		});
+		collections.add(collection.id);
+		const { id } = collection;
+		assert.deepEqual(collection.thumbnail, { mediaId: media.mediaId, caption: "Test caption." });
+		assert.equal(collection.recommended, false);
+
+		assert.equal(
+			await getStatus(
+				updateCollectionRecommended(contributor, { id, body: { recommended: true } }),
+			),
+			403,
+		);
+		const { data } = await updateCollectionRecommended(moderator, {
+			id,
+			body: { recommended: true },
+		});
+		assert.deepEqual(data, { recommended: true });
+		const { data: recommended } = await getCollection(anonymous, { id });
+		assert.equal(recommended.recommended, true);
 	});
 });
 

@@ -140,8 +140,11 @@ export const completeMediaUpload = /* @__PURE__ */ defineEndpoint(
 );
 
 /**
- * Registers a media file by URL, e.g. a video. Requires the "contributor" role. Depending on its
- * media source, the API stores a reference or a copy.
+ * Registers a media file by URL, e.g. a video. Requires the "contributor" role. The API stores a
+ * reference (`location`), not a copy, and generates a thumbnail where possible.
+ *
+ * When the API cannot reach the URL, it responds with 204 and an empty body, so `data` is `null`
+ * at runtime.
  */
 export const importMedia = /* @__PURE__ */ defineEndpoint(
 	(params: { body: { sourceUrl: UrlString } }): RequestDescriptor<MediaDetails> => {

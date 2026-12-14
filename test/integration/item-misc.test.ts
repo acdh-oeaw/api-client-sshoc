@@ -110,7 +110,9 @@ describe("items as contributor", () => {
 
 	it("lists own items and messages", async () => {
 		const { data: contributed } = await getContributedItems(contributor, { perpage: 2 });
+		assert.ok(contributed);
 		assert.equal(contributed.perpage, 2);
+		assert.equal((await getContributedItems(anonymous)).data, null, "null without auth");
 		for (const item of contributed.items) assert.equal(typeof item.status, "string");
 
 		const { data: drafts } = await getDraftItems(contributor, { perpage: 2, order: "label" });
