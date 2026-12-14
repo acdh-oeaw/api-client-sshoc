@@ -80,6 +80,13 @@ export type SearchItemsParams<
 	"d.curation-flag-relations"?: BooleanString;
 	"d.curation-flag-url"?: BooleanString;
 
+	/**
+	 * Not in the OpenAPI spec: filters on contributors, by actor ID, and by role code, e.g.
+	 * "author".
+	 */
+	"c.actor_id"?: number;
+	"c.actor_role"?: string;
+
 	/** Not in the OpenAPI spec: facet filters. */
 	"f.activity"?: Array<string>;
 	"f.keyword"?: Array<string>;

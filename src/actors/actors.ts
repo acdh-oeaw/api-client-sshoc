@@ -136,6 +136,15 @@ export type SearchActorsParams = PaginationParams & {
 	/** @default "score" */
 	order?: "name" | "score";
 	q?: string;
+
+	/**
+	 * Not in the OpenAPI spec: indexed fields can be queried via params prefixed with "d.", with
+	 * dashes in field names standing for underscores. Supports search engine query syntax.
+	 */
+	"d.email"?: string;
+	"d.external-identifier"?: string;
+	"d.name"?: string;
+	"d.website"?: string;
 };
 
 export interface SearchActorsResponse extends ActorList {

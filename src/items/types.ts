@@ -79,8 +79,8 @@ export interface ItemSource {
 	code: string;
 	label: string;
 	ord: number;
-	/** Uses "{source-item-id}" as placeholder, may be empty. */
-	urlTemplate: string;
+	/** Uses "{source-item-id}" as placeholder. Missing (or empty) when not set. */
+	urlTemplate?: string;
 }
 
 export interface ItemExternalId {
@@ -98,21 +98,36 @@ export interface SourceBasic {
 
 export interface ItemRelation {
 	code: string;
-	/** Code of the inverse relation. */
-	inverseOf: string;
+	/** Code of the inverse relation, missing when the relation has none. */
+	inverseOf?: string;
 	label: string;
 }
 
-export interface RelatedItem {
-	category: ItemCategoryWithStep;
+interface RelatedItemBase {
 	description: string;
 	id: number;
 	label: string;
 	persistentId: string;
-	relation: ItemRelation;
-	/** Not in the OpenAPI spec: persistent ID of the workflow, for related steps. */
-	workflowId?: string;
+	/**
+	 * Missing when the item is the object of a relation whose type has no inverse (see
+	 * `RelatedItemsConverter.convertRelatedItemFromObject` in the backend).
+	 */
+	relation?: ItemRelation;
 }
+
+export interface RelatedMainItem extends RelatedItemBase {
+	category: ItemCategory;
+	workflowId?: never;
+}
+
+export interface RelatedStep extends RelatedItemBase {
+	category: "step";
+	/** Not in the OpenAPI spec: persistent ID of the step's workflow (see `RelatedStepDto` in the backend). */
+	workflowId: string;
+}
+
+/** Discriminated union, narrows on `category`: related steps include their `workflowId`. */
+export type RelatedItem = RelatedMainItem | RelatedStep;
 
 export const mediaCategories = ["embed", "image", "object", "thumbnail", "video"] as const;
 

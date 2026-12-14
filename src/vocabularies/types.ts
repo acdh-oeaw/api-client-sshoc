@@ -16,7 +16,8 @@ export type ValuePropertyTypeKind = (typeof valuePropertyTypeKinds)[number];
 interface PropertyTypeBase {
 	allowedVocabularies: Array<Vocabulary>;
 	code: string;
-	groupName: string;
+	/** Missing when not set. */
+	groupName?: string;
 	hidden: boolean;
 	label: string;
 	ord: number;

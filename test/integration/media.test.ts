@@ -92,8 +92,11 @@ describe("media as contributor", () => {
 		const { data: first } = await uploadMediaChunk(contributor, {
 			no: 0,
 			chunk: new Blob([png.slice(0, split)], { type: "image/png" }),
+			filename: "api-client-sshoc-test.png",
 		});
 		assert.equal(first.nextChunkNo, 1);
+		assert.equal(first.filename, "api-client-sshoc-test.png");
+		assert.equal(first.mimeType, "image/png");
 		const { data: second } = await uploadMediaChunk(contributor, {
 			mediaId: first.mediaId,
 			no: 1,
@@ -101,11 +104,10 @@ describe("media as contributor", () => {
 		});
 		assert.equal(second.nextChunkNo, 2);
 
-		const { data: completed } = await completeMediaUpload(contributor, {
-			mediaId: first.mediaId,
-			filename: "api-client-sshoc-test.png",
-		});
+		/** Without `filename`, the API keeps the file name of the first chunk. */
+		const { data: completed } = await completeMediaUpload(contributor, { mediaId: first.mediaId });
 		assert.equal(completed.mediaId, first.mediaId);
+		assert.equal(completed.filename, "api-client-sshoc-test.png");
 
 		const { data: file } = await getMediaFile(anonymous, { mediaId: first.mediaId });
 		assert.deepEqual(new Uint8Array(await file.arrayBuffer()), png);
