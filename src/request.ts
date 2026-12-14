@@ -34,10 +34,7 @@ export interface ApiResponse<TData, THeaders extends string = never> {
  * Describes a request, independent of where and how it is sent. Plain, serializable data, so it
  * can e.g. be used as a tanstack query key.
  *
- * Execute with `send(config, descriptor)`, or with a custom executor: a function generic in
- * `TData` and `THeaders` accepting a `RequestDescriptor<TData, THeaders>` infers the response
- * type. Custom executors need to handle `body` (JSON-encode, except `FormData`), `responseType`
- * and `responseHeaders`.
+ * Execute with `send(config, descriptor)`, or with a custom `Executor`.
  */
 export interface RequestDescriptor<TData, THeaders extends string = never> {
 	method: "DELETE" | "GET" | "PATCH" | "POST" | "PUT";
@@ -63,6 +60,40 @@ export interface RequestDescriptor<TData, THeaders extends string = never> {
 	timeout?: number | false;
 	readonly [responseDataType]?: TData;
 }
+
+/**
+ * A function that sends request descriptors, e.g. with a different HTTP client. Config, auth and
+ * the client are captured when creating the executor, so `(descriptor) => send(config, descriptor)`
+ * is one too.
+ *
+ * Needs to handle `body` (JSON-encode, except `FormData`), `responseType` and `responseHeaders`
+ * (the sign-in endpoints return the token in the `authorization` header). Use `resolveUrl` for the
+ * request URL.
+ *
+ * @example
+ * ```ts
+ * const execute: Executor = async (descriptor) => {
+ * 	const response = await client(resolveUrl(config, descriptor), {
+ * 		method: descriptor.method,
+ * 		headers: { authorization: token, ...descriptor.headers },
+ * 		body:
+ * 			descriptor.body === undefined || descriptor.body instanceof FormData
+ * 				? (descriptor.body ?? null)
+ * 				: JSON.stringify(descriptor.body),
+ * 	});
+ * 	const headers = Object.fromEntries(
+ * 		(descriptor.responseHeaders ?? []).map((name) => [name, response.headers.get(name)]),
+ * 	);
+ * 	const data = descriptor.responseType === "void" ? undefined : await response[descriptor.responseType]();
+ * 	return { data, headers } as ApiResponse<any, any>;
+ * };
+ *
+ * const { data } = await execute(searchItems.request({ q: "corpus" }));
+ * ```
+ */
+export type Executor = <TData, THeaders extends string = never>(
+	descriptor: RequestDescriptor<TData, THeaders>,
+) => Promise<ApiResponse<TData, THeaders>>;
 
 export function resolveUrl(
 	config: Pick<Config, "baseUrl">,

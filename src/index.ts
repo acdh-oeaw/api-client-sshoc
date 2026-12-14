@@ -35,6 +35,7 @@ export {
 	resolveUrl,
 	send,
 	type ApiResponse,
+	type Executor,
 	type RequestDescriptor,
 	type ResponseType,
 	type SearchParams,

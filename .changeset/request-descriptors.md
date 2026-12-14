@@ -8,7 +8,7 @@ Breaking: `createClient` and the `Items` namespace are removed. Every endpoint i
 tree-shakable function, e.g. `searchItems(config, params)`, which resolves to `{ data, headers }`
 and throws on errors. Responses can be JSON, text, blobs, or empty. `searchItems.request(params)`
 creates a serializable request descriptor, to be sent with `send(config, descriptor)` or a custom
-executor. Search no longer applies client-side defaults for `order` and `perpage`.
+`Executor`. Search no longer applies client-side defaults for `order` and `perpage`.
 
 Added: endpoints for all item categories (datasets, publications, tools, training materials,
 workflows) and workflow steps, including drafts, versions, history, merges and diffs, e.g.
