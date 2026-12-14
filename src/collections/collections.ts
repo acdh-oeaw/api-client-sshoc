@@ -9,7 +9,6 @@ import { defineEndpoint, jsonHeaders, path } from "../endpoint.ts";
 import type {
 	IsoDateTimeString,
 	ItemMediaInput,
-	MediaDetails,
 	Paginated,
 	PaginationParams,
 } from "../items/types.ts";
@@ -35,7 +34,15 @@ export interface CollectionContributor {
 	role: ActorRole;
 }
 
-export type CollectionThumbnail = MediaDetails & { caption?: string; concept?: Concept };
+/**
+ * Unlike item media, only references the media file, see `getMediaInfo` for its details. Verified
+ * against the API, the OpenAPI spec also lists `filename`, `location` and `mimeType`.
+ */
+export interface CollectionThumbnail {
+	caption?: string;
+	concept?: Concept;
+	mediaId: string;
+}
 
 /** Collection in lists, without items. */
 export interface CollectionSummary {
@@ -189,6 +196,24 @@ export const reviewCollectionSuggestion = /* @__PURE__ */ defineEndpoint(
 			headers: jsonHeaders,
 			responseType: "void",
 			retries: 0,
+		};
+	},
+);
+
+/**
+ * Sets whether a collection is recommended. Requires the "moderator" role. This is the only way to
+ * change the flag, it is ignored in `createCollection` and `updateCollection`.
+ */
+export const updateCollectionRecommended = /* @__PURE__ */ defineEndpoint(
+	(
+		params: CollectionParams & { body: { recommended: boolean } },
+	): RequestDescriptor<{ recommended: boolean }> => {
+		return {
+			method: "PUT",
+			path: path`/api/collections/${params.id}/recommended`,
+			body: params.body,
+			headers: jsonHeaders,
+			responseType: "json",
 		};
 	},
 );

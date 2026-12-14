@@ -27,9 +27,12 @@ export const getItemCategories = /* @__PURE__ */ defineEndpoint(
 	},
 );
 
-/** Lists the items the current user contributed to, of any status. Requires authentication. */
+/**
+ * Lists the items the current user contributed to, of any status. Responds with `null` without
+ * authentication.
+ */
 export const getContributedItems = /* @__PURE__ */ defineEndpoint(
-	(params: GetItemListParams): RequestDescriptor<ItemList<ItemBasicExtended>> => {
+	(params: GetItemListParams): RequestDescriptor<ItemList<ItemBasicExtended> | null> => {
 		return {
 			method: "GET",
 			path: "/api/contributed-items",
