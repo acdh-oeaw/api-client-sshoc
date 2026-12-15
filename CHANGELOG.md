@@ -1,5 +1,23 @@
 # @acdh-oeaw/api-client-sshoc
 
+## 0.6.0
+
+### Minor Changes
+
+- [#14](https://github.com/acdh-oeaw/api-client-sshoc/pull/14)
+  [`d9a414f`](https://github.com/acdh-oeaw/api-client-sshoc/commit/d9a414f3273fc6ab73f8d584db93f113a8e9c56d)
+  Thanks [@stefanprobst](https://github.com/stefanprobst)! - Narrow registration and update types,
+  verified against the API or its source code:
+
+  - `OAuthRegistration.displayName` and `OAuthRegistration.email` are required: the API saves the
+    user with both, before it issues the registration token.
+  - `updateActorRole` and `updateActorSource` take the new `ActorRoleUpdateInput` and
+    `ActorSourceUpdateInput`, with optional `code`: the API ignores it, the code in the path is
+    used.
+  - `SearchConcept.uri` is a `UrlString`, like in other concept types.
+  - Document that `updateActor` and `updateConcept` replace the resource, clearing omitted fields,
+    and how `importMedia` responds when the API cannot retrieve the URL.
+
 ## 0.5.0
 
 ### Minor Changes
