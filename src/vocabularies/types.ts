@@ -14,12 +14,6 @@ export const valuePropertyTypeKinds = ["boolean", "date", "float", "int", "strin
 export type ValuePropertyTypeKind = (typeof valuePropertyTypeKinds)[number];
 
 interface PropertyTypeBase {
-	/**
-	 * Vocabularies whose concepts are allowed as values, only meaningful for "concept" property
-	 * types. Empty for other types, unless set with `updatePropertyType`, which does not check the
-	 * type.
-	 */
-	allowedVocabularies: Array<Vocabulary>;
 	code: string;
 	/** Missing when not set. */
 	groupName?: string;
@@ -29,10 +23,19 @@ interface PropertyTypeBase {
 }
 
 export interface ConceptPropertyType extends PropertyTypeBase {
+	/** Vocabularies whose concepts are allowed as values. */
+	allowedVocabularies: Array<Vocabulary>;
 	type: "concept";
 }
 
 export interface ValuePropertyType extends PropertyTypeBase {
+	/**
+	 * Always empty, only "concept" property types have allowed vocabularies. The API does not enforce
+	 * this when updating property types, but `PropertyTypeUpdateInput` does.
+	 *
+	 * @see https://github.com/SSHOC/sshoc-marketplace-backend/issues/656
+	 */
+	allowedVocabularies: [];
 	type: ValuePropertyTypeKind;
 }
 
@@ -111,16 +114,7 @@ export interface ValuePropertyTypeInput extends PropertyTypeInputBase {
 /** Input of `createPropertyType`, discriminated by `type`. */
 export type PropertyTypeInput = ConceptPropertyTypeInput | ValuePropertyTypeInput;
 
-/**
- * Input of `updatePropertyType`. Replaces `label`, `groupName` and `hidden`, so omitted ones are
- * cleared (`hidden` resets to `false`), while omitted `allowedVocabularies` and `ord` are kept.
- */
-export interface PropertyTypeUpdateInput {
-	/**
-	 * Replaces the allowed vocabularies, only meaningful for "concept" property types. Unlike
-	 * `createPropertyType`, the API does not reject them for other types.
-	 */
-	allowedVocabularies?: Array<string>;
+interface PropertyTypeUpdateInputBase {
 	/** Ignored, the code in the path identifies the property type. */
 	code?: string;
 	groupName?: string;
@@ -129,6 +123,30 @@ export interface PropertyTypeUpdateInput {
 	label: string;
 	/** Position, starting at 1. */
 	ord?: number;
-	/** Immutable, must match the current type if given (400 otherwise). */
-	type?: PropertyType["type"];
 }
+
+export interface ConceptPropertyTypeUpdateInput extends PropertyTypeUpdateInputBase {
+	/** Codes of the vocabularies whose concepts are allowed as values, replaces the current ones. */
+	allowedVocabularies?: Array<string>;
+	/** Immutable, must match the current type (400 otherwise). */
+	type: "concept";
+}
+
+export interface ValuePropertyTypeUpdateInput extends PropertyTypeUpdateInputBase {
+	/**
+	 * Only "concept" property types have allowed vocabularies, which require `type: "concept"`.
+	 * Unlike `createPropertyType`, the API does not reject them for other types.
+	 */
+	allowedVocabularies?: [];
+	/** Immutable, must match the current type if given (400 otherwise). */
+	type?: ValuePropertyTypeKind;
+}
+
+/**
+ * Input of `updatePropertyType`. Replaces `label`, `groupName` and `hidden`, so omitted ones are
+ * cleared (`hidden` resets to `false`), while omitted `allowedVocabularies` and `ord` are kept.
+ *
+ * Setting `allowedVocabularies` requires `type: "concept"`, which the API checks against the
+ * current type.
+ */
+export type PropertyTypeUpdateInput = ConceptPropertyTypeUpdateInput | ValuePropertyTypeUpdateInput;

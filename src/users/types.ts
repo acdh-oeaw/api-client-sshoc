@@ -17,8 +17,7 @@ export type UserStatus = (typeof userStatuses)[number];
 export interface User {
 	config: boolean;
 	displayName: string;
-	/** Depends on the endpoint and the current user's role, e.g. missing in item details for contributors. */
-	email?: string;
+	email: string;
 	id: number;
 	registrationDate: IsoDateTimeString;
 	role: UserRole;
