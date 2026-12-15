@@ -119,8 +119,8 @@ export const exchangeOAuthToken = /* @__PURE__ */ defineEndpoint(
 );
 
 export interface OAuthRegistration {
-	displayName?: string;
-	email?: string;
+	displayName: string;
+	email: string;
 	id: number;
 }
 

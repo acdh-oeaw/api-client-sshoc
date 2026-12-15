@@ -58,6 +58,16 @@ export interface ActorRoleInput {
 	ord?: number;
 }
 
+export interface ActorSourceUpdateInput extends Omit<ActorSourceInput, "code"> {
+	/** Ignored, the code in the path identifies the actor source. */
+	code?: string;
+}
+
+export interface ActorRoleUpdateInput extends Omit<ActorRoleInput, "code"> {
+	/** Ignored, the code in the path identifies the actor role. */
+	code?: string;
+}
+
 /** Created when other actors are merged into an actor. */
 export interface ActorHistoryEntry {
 	actor: ActorInput;

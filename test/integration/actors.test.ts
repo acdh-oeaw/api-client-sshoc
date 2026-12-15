@@ -135,8 +135,9 @@ describe("actors as contributor and moderator", { skip: moderatorCredentials == 
 		assert.equal(source.code, code);
 		const { data: updatedSource } = await updateActorSource(moderator, {
 			code,
-			body: { code, label: "api-client-sshoc test, updated" },
+			body: { label: "api-client-sshoc test, updated" },
 		});
+		assert.equal(updatedSource.code, code);
 		assert.equal(updatedSource.label, "api-client-sshoc test, updated");
 		await deleteActorSource(moderator, { code });
 		sources.delete(code);
@@ -149,8 +150,9 @@ describe("actors as contributor and moderator", { skip: moderatorCredentials == 
 		assert.equal(role.code, code);
 		const { data: updatedRole } = await updateActorRole(moderator, {
 			code,
-			body: { code, label: "api-client-sshoc test, updated" },
+			body: { label: "api-client-sshoc test, updated" },
 		});
+		assert.equal(updatedRole.code, code);
 		assert.equal(updatedRole.label, "api-client-sshoc test, updated");
 		await deleteActorRole(moderator, { code });
 		roles.delete(code);

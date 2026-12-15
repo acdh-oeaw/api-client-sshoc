@@ -38,7 +38,7 @@ describe("OAuth", () => {
 				bodies.push(body);
 				const headers = { authorization: "Bearer jwt" };
 				return body.registration
-					? Response.json({ id: 1, email: "user@example.org" }, { headers })
+					? Response.json({ id: 1, displayName: "User", email: "user@example.org" }, { headers })
 					: new Response(null, { headers });
 			},
 		};
@@ -49,7 +49,7 @@ describe("OAuth", () => {
 
 		const registration = await exchangeOAuthRegistrationToken(config, { body: { token: "t" } });
 		assert.equal(getAuthToken(registration), "Bearer jwt");
-		assert.deepEqual(registration.data, { id: 1, email: "user@example.org" });
+		assert.deepEqual(registration.data, { id: 1, displayName: "User", email: "user@example.org" });
 
 		assert.deepEqual(bodies, [
 			{ token: "t", registration: false },
