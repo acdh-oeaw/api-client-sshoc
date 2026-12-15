@@ -1,7 +1,7 @@
 /** Vocabularies, their concepts, and property types. */
 
 import { defineEndpoint, jsonHeaders, path, type NoParams } from "../endpoint.ts";
-import type { Paginated, PaginationParams } from "../items/types.ts";
+import type { Paginated, PaginationParams, UrlString } from "../items/types.ts";
 import type { RequestDescriptor } from "../request.ts";
 import type {
 	ConceptDetails,
@@ -214,7 +214,13 @@ export const createConcept = /* @__PURE__ */ defineEndpoint(
 	},
 );
 
-/** Updates a concept. Requires the "moderator" role. */
+/**
+ * Updates a concept. Requires the "moderator" role. Replaces the concept, omitted `notation`,
+ * `definition` and `relatedConcepts` are cleared.
+ *
+ * `code` is required in the body (400 otherwise), but a different value is ignored, the code in the
+ * path identifies the concept.
+ */
 export const updateConcept = /* @__PURE__ */ defineEndpoint(
 	(params: ConceptParams & { body: ConceptInput }): RequestDescriptor<ConceptDetails> => {
 		return {
@@ -316,7 +322,7 @@ export interface SearchConcept {
 	notation: string;
 	/** Property types using the concept's vocabulary. */
 	types: Array<{ code: string }>;
-	uri: string;
+	uri: UrlString;
 	vocabulary: { code: string };
 }
 

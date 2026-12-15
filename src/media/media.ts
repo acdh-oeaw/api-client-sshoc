@@ -143,8 +143,11 @@ export const completeMediaUpload = /* @__PURE__ */ defineEndpoint(
  * Registers a media file by URL, e.g. a video. Requires the "contributor" role. The API stores a
  * reference (`location`), not a copy, and generates a thumbnail where possible.
  *
- * When the API cannot reach the URL, it responds with 204 and an empty body, so `data` is `null`
- * at runtime.
+ * When the connection to the URL is refused, the API responds with 204 and an empty body, so `data`
+ * is `null` at runtime. It responds with 500 for an unknown host, and with 400 when the URL responds
+ * with a client error (4xx), e.g. 404.
+ *
+ * @see https://github.com/SSHOC/sshoc-marketplace-backend/issues/660
  */
 export const importMedia = /* @__PURE__ */ defineEndpoint(
 	(params: { body: { sourceUrl: UrlString } }): RequestDescriptor<MediaDetails> => {

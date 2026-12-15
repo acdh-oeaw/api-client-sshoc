@@ -10,8 +10,10 @@ import type {
 	ActorInput,
 	ActorRole,
 	ActorRoleInput,
+	ActorRoleUpdateInput,
 	ActorSource,
 	ActorSourceInput,
+	ActorSourceUpdateInput,
 } from "./types.ts";
 
 /* ================================================================================================
@@ -67,7 +69,14 @@ export const createActor = /* @__PURE__ */ defineEndpoint(
 	},
 );
 
-/** Updates an actor. Requires the "contributor" role. */
+/**
+ * Updates an actor. Requires the "contributor" role. Replaces the actor, omitted fields are cleared.
+ *
+ * `email` is only included in responses for moderators, so when contributors send back an actor as
+ * loaded, its email is deleted.
+ *
+ * @see https://github.com/SSHOC/sshoc-marketplace-backend/issues/659
+ */
 export const updateActor = /* @__PURE__ */ defineEndpoint(
 	(params: ActorParams & { body: ActorInput }): RequestDescriptor<Actor> => {
 		return {
@@ -206,7 +215,9 @@ export const createActorSource = /* @__PURE__ */ defineEndpoint(
 
 /** Updates an actor source. Requires the "moderator" role. */
 export const updateActorSource = /* @__PURE__ */ defineEndpoint(
-	(params: ActorSourceParams & { body: ActorSourceInput }): RequestDescriptor<ActorSource> => {
+	(
+		params: ActorSourceParams & { body: ActorSourceUpdateInput },
+	): RequestDescriptor<ActorSource> => {
 		return {
 			method: "PUT",
 			path: path`/api/actor-sources/${params.code}`,
@@ -264,7 +275,7 @@ export const createActorRole = /* @__PURE__ */ defineEndpoint(
 
 /** Updates an actor role. Requires the "moderator" role. */
 export const updateActorRole = /* @__PURE__ */ defineEndpoint(
-	(params: ActorRoleParams & { body: ActorRoleInput }): RequestDescriptor<ActorRole> => {
+	(params: ActorRoleParams & { body: ActorRoleUpdateInput }): RequestDescriptor<ActorRole> => {
 		return {
 			method: "PUT",
 			path: path`/api/actor-roles/${params.code}`,
