@@ -1,5 +1,23 @@
 # @acdh-oeaw/api-client-sshoc
 
+## 0.5.0
+
+### Minor Changes
+
+- [#12](https://github.com/acdh-oeaw/api-client-sshoc/pull/12)
+  [`7ebd2b3`](https://github.com/acdh-oeaw/api-client-sshoc/commit/7ebd2b33b12059aa71079450effd798ae9fe0812)
+  Thanks [@stefanprobst](https://github.com/stefanprobst)! - Narrow response types, verified against
+  the API:
+
+  - `User.email` is required. It is only missing in item details without the "moderator" role, so
+    `informationContributor` of items is an `ItemInformationContributor`, with optional `email`.
+  - `ValuePropertyType.allowedVocabularies` is always empty (`[]`), only "concept" property types
+    have allowed vocabularies.
+  - The property type of a `ValueProperty` is an `ItemValuePropertyType`, with optional
+    `allowedVocabularies`: they are missing in item details.
+  - `PropertyTypeUpdateInput` is a union discriminated by `type`: setting `allowedVocabularies`
+    requires `type: "concept"`, because the API does not reject them for other types.
+
 ## 0.4.0
 
 ### Minor Changes
