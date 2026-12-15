@@ -216,12 +216,26 @@ describe("vocabularies as moderator", { skip: moderatorCredentials == null }, ()
 		valuePropertyTypeCreated = true;
 		assert.equal(created.code, valueCode);
 		assert.equal(created.type, "string");
+		assert.deepEqual(created.allowedVocabularies, []);
 
 		const { data: updated } = await updatePropertyType(moderator, {
 			code: valueCode,
 			body: { code: valueCode, label: "api-client-sshoc test, updated", hidden: true },
 		});
 		assert.equal(updated.label, "api-client-sshoc test, updated");
+
+		/** The required `type` ensures only "concept" property types have allowed vocabularies. */
+		assert.equal(
+			await getStatus(
+				updatePropertyType(moderator, {
+					code: valueCode,
+					body: { label: "test", type: "concept", allowedVocabularies: ["sshoc-keyword"] },
+				}),
+			),
+			400,
+		);
+		const { data: unchanged } = await getPropertyType(anonymous, { code: valueCode });
+		assert.deepEqual(unchanged.allowedVocabularies, []);
 
 		await deletePropertyType(moderator, { code: valueCode });
 		valuePropertyTypeCreated = false;

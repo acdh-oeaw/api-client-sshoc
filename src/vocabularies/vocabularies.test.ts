@@ -2,8 +2,13 @@ import * as assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { send } from "../request.ts";
-import type { PropertyTypeInput } from "./types.ts";
-import { createPropertyType, createVocabulary, exportVocabulary } from "./vocabularies.ts";
+import type { PropertyTypeInput, PropertyTypeUpdateInput } from "./types.ts";
+import {
+	createPropertyType,
+	createVocabulary,
+	exportVocabulary,
+	updatePropertyType,
+} from "./vocabularies.ts";
 
 const baseUrl = "https://api.test";
 
@@ -86,5 +91,28 @@ describe("vocabularies", () => {
 		await createPropertyType(config, { body: value });
 
 		assert.deepEqual(bodies, [concept, value]);
+	});
+
+	it("only allows updating vocabularies with type concept", () => {
+		const concept: PropertyTypeUpdateInput = {
+			label: "Keyword",
+			type: "concept",
+			allowedVocabularies: ["sshoc-keyword"],
+		};
+		// @ts-expect-error The API does not reject vocabularies for other types than "concept".
+		const value: PropertyTypeUpdateInput = {
+			label: "Terms of use",
+			type: "string",
+			allowedVocabularies: ["sshoc-keyword"],
+		};
+		// @ts-expect-error Without type, the API cannot check that it is "concept".
+		const unknown: PropertyTypeUpdateInput = {
+			label: "Keyword",
+			allowedVocabularies: ["sshoc-keyword"],
+		};
+
+		for (const body of [concept, value, unknown]) {
+			assert.equal(updatePropertyType.request({ code: "keyword", body }).body, body);
+		}
 	});
 });

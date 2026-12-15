@@ -42,8 +42,14 @@ export interface ConceptProperty {
 	type: ConceptPropertyType;
 }
 
+/** Property type of a `ValueProperty`. */
+export interface ItemValuePropertyType extends Omit<ValuePropertyType, "allowedVocabularies"> {
+	/** Missing in item details, empty in search results. */
+	allowedVocabularies?: [];
+}
+
 export interface ValueProperty {
-	type: ValuePropertyType;
+	type: ItemValuePropertyType;
 	value: string;
 }
 
@@ -160,6 +166,12 @@ export interface ItemMedia {
 	info: MediaDetails;
 }
 
+/** User who created an item version, in item details. */
+export interface ItemInformationContributor extends Omit<User, "email"> {
+	/** Only included for moderators. */
+	email?: string;
+}
+
 export interface ItemDetailsBase<TCategory extends ItemCategoryWithStep> {
 	accessibleAt: Array<UrlString>;
 	category: TCategory;
@@ -167,7 +179,7 @@ export interface ItemDetailsBase<TCategory extends ItemCategoryWithStep> {
 	description: string;
 	externalIds: Array<ItemExternalId>;
 	id: number;
-	informationContributor: User;
+	informationContributor: ItemInformationContributor;
 	label: string;
 	lastInfoUpdate: IsoDateTimeString;
 	media: Array<ItemMedia>;

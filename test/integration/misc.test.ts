@@ -19,6 +19,9 @@ import {
 	getSkgProducts,
 	getSource,
 	getSources,
+	getTool,
+	getToolHistory,
+	getToolInformationContributors,
 	getTools,
 	getUser,
 	getUsers,
@@ -74,6 +77,25 @@ describe("users", { skip: moderatorCredentials == null }, () => {
 		const { data: user } = await getUser(moderator, { id: data.users[0]!.id });
 		assert.equal(user.id, data.users[0]!.id);
 		assert.equal(typeof user.email, "string");
+	});
+
+	it("only omits emails in item details, except for moderators", async () => {
+		const moderator = await login(moderatorCredentials!.username, moderatorCredentials!.password);
+		const { data } = await getTools(anonymous, { perpage: 1 });
+		const { persistentId } = data.tools[0]!;
+
+		const { data: tool } = await getTool(anonymous, { persistentId });
+		assert.equal(tool.informationContributor.email, undefined);
+		const { data: asModerator } = await getTool(moderator, { persistentId });
+		assert.equal(typeof asModerator.informationContributor.email, "string");
+
+		/** See https://github.com/SSHOC/sshoc-marketplace-backend/issues/657. */
+		const { data: history } = await getToolHistory(anonymous, { persistentId });
+		assert.equal(typeof history[0]!.informationContributor.email, "string");
+		const { data: contributors } = await getToolInformationContributors(anonymous, {
+			persistentId,
+		});
+		assert.equal(typeof contributors[0]!.email, "string");
 	});
 
 	it("does not allow contributors to list users", async () => {
