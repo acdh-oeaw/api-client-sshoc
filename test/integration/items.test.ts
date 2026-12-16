@@ -83,7 +83,9 @@ describe("items, public", () => {
 		const { data: same } = await getDatasetDiff(anonymous, { persistentId, with: persistentId });
 		assert.equal(same.equal, true);
 		assert.equal(same.item.persistentId, persistentId);
-		assert.equal(same.other.label ?? null, null, "unchanged label is null");
+		for (const field of ["description", "label", "source", "thumbnail"]) {
+			assert.ok(!(field in same.other), `unchanged ${field} is missing`);
+		}
 
 		const { data: diff } = await getDatasetDiff(anonymous, {
 			persistentId,

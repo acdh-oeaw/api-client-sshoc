@@ -258,10 +258,10 @@ export interface ItemHistoryEntry<
  * Item compared to another item (version), with unchanged fields marked in `other` (see
  * `ItemsComparator.java` in the backend):
  *
- * - `label`, `description`, `source` and `thumbnail` are `null` or missing
+ * - `label`, `description`, `source` and `thumbnail` are missing
  * - `version` and `sourceItemId` are "unaltered"
  * - array entries are `null`, at the same index
- * - dates are "0001-01-01T00:00:00Z" (year 0, which the backend formats as year of era 1)
+ * - dates are "0001-01-01T00:00:00+0000" (year 0, which the backend formats as year of era 1)
  */
 export interface ItemDifferences<TItem> {
 	equal: boolean;
@@ -276,20 +276,20 @@ export interface ItemDiff {
 	contributors: Array<ItemContributor | null>;
 	dateCreated?: IsoDateTimeString;
 	dateLastUpdated?: IsoDateTimeString;
-	description?: string | null;
+	description?: string;
 	externalIds: Array<ItemExternalId | null>;
 	id: number;
 	informationContributor: User;
-	label?: string | null;
+	label?: string;
 	lastInfoUpdate: IsoDateTimeString;
 	media: Array<ItemMedia | null>;
 	persistentId: string;
 	properties: Array<Property | null>;
 	relatedItems: Array<RelatedItem | null>;
-	source?: SourceBasic | null;
+	source?: SourceBasic;
 	sourceItemId?: string;
 	status: ItemStatus;
-	thumbnail?: ItemMedia | null;
+	thumbnail?: ItemMedia;
 	version?: string;
 }
 
