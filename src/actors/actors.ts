@@ -90,15 +90,15 @@ export const updateActor = /* @__PURE__ */ defineEndpoint(
 );
 
 /**
- * Deletes an actor. Requires the "moderator" role. Fails (400) for contributors of items, and
- * affiliations of other actors.
+ * Deletes an actor. Requires the "moderator" role. Fails (400) for contributors of items or
+ * collections, and affiliations of other actors.
  */
 export const deleteActor = /* @__PURE__ */ defineEndpoint(
 	(
 		params: ActorParams & {
 			/**
-			 * Also delete actors which are contributors of inactive items. Requires the
-			 * "administrator" role.
+			 * Also delete actors which are contributors of inactive items, or of collections, which
+			 * they are removed from. Requires the "administrator" role.
 			 *
 			 * @default false
 			 */

@@ -8,6 +8,7 @@ import type { Actor, ActorRole } from "../actors/types.ts";
 import { defineEndpoint, jsonHeaders, path } from "../endpoint.ts";
 import type {
 	IsoDateTimeString,
+	ItemCategoryWithStep,
 	ItemMediaInput,
 	Paginated,
 	PaginationParams,
@@ -16,6 +17,7 @@ import type { RequestDescriptor } from "../request.ts";
 import type { Concept } from "../vocabularies/types.ts";
 
 export interface CollectionItem {
+	category: ItemCategoryWithStep;
 	/** Comment of the suggestion. */
 	comment?: string;
 	description: string;
@@ -25,7 +27,7 @@ export interface CollectionItem {
 	/** Not yet approved by the owner. */
 	suggested: boolean;
 	title: string;
-	/** Label of the item category, e.g. "Tools & Services". */
+	/** Label of the item category, e.g. "Tools & Services". Prefer `category`. */
 	type: string;
 }
 
@@ -50,7 +52,7 @@ export interface CollectionSummary {
 	createdAt: IsoDateTimeString;
 	description: string;
 	id: number;
-	/** Set by moderators. */
+	/** Set by moderators, only for visible collections. */
 	recommended: boolean;
 	thumbnail?: CollectionThumbnail;
 	title: string;
@@ -64,8 +66,9 @@ export interface Collection extends CollectionSummary {
 }
 
 /**
- * Stricter than the OpenAPI spec, verified against the API: `description` is required (500
- * otherwise).
+ * Stricter than the OpenAPI spec, verified against the API: `title` and `description` are required,
+ * and must not be blank (400 otherwise). Line breaks are removed from `title`, and HTML in
+ * `description` is converted to Markdown.
  */
 export interface CollectionInput {
 	/** Persistent IDs of the items. */
@@ -75,8 +78,9 @@ export interface CollectionInput {
 	thumbnail?: ItemMediaInput;
 	title: string;
 	/**
-	 * Lists and search results only include visible collections. Not access control: any
-	 * collection can be read by ID with `getCollection`.
+	 * Lists and search results only include visible collections. Other collections can only be read
+	 * by their owner and moderators, `getCollection` responds with 404 otherwise. Hiding a
+	 * collection also resets `recommended`.
 	 *
 	 * @default false
 	 */
@@ -111,7 +115,10 @@ export const getCollections = /* @__PURE__ */ defineEndpoint(
 
 export type CollectionParams = { id: number };
 
-/** Returns a collection, with a page of its items (`page` and `perpage`). */
+/**
+ * Returns a collection, with a page of its items (`page` and `perpage`). Responds with 404 for
+ * collections which are not visible, except for the owner and moderators.
+ */
 export const getCollection = /* @__PURE__ */ defineEndpoint(
 	(params: CollectionParams & PaginationParams): RequestDescriptor<Collection> => {
 		const { id, ...searchParams } = params;
@@ -201,8 +208,9 @@ export const reviewCollectionSuggestion = /* @__PURE__ */ defineEndpoint(
 );
 
 /**
- * Sets whether a collection is recommended. Requires the "moderator" role. This is the only way to
- * change the flag, it is ignored in `createCollection` and `updateCollection`.
+ * Sets whether a collection is recommended. Requires the "moderator" role. Fails (400) when
+ * recommending a collection which is not visible. The flag is ignored in `createCollection` and
+ * `updateCollection`, but hiding a collection resets it.
  */
 export const updateCollectionRecommended = /* @__PURE__ */ defineEndpoint(
 	(
