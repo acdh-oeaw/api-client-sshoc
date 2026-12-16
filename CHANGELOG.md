@@ -1,5 +1,28 @@
 # @acdh-oeaw/api-client-sshoc
 
+## 0.7.0
+
+### Minor Changes
+
+- [#18](https://github.com/acdh-oeaw/api-client-sshoc/pull/18)
+  [`72ecfb0`](https://github.com/acdh-oeaw/api-client-sshoc/commit/72ecfb07db04f3ba977407b5d7a25aaea2fcefa0)
+  Thanks [@stefanprobst](https://github.com/stefanprobst)! - Follow the collection and date changes
+  in the backend (https://github.com/SSHOC/sshoc-marketplace-backend/pull/648), verified against the
+  API:
+
+  - Add `CollectionItem.category`, the category code.
+  - Document that collections which are not visible can only be read by their owner and moderators,
+    and cannot be recommended.
+  - Document that `deleteActor` fails for contributors of collections, unless using `force`.
+  - Document that a missing `source` or `thumbnail` in `ItemDiff` is either unchanged or removed,
+    and that `lastInfoUpdate` is never marked as unchanged.
+
+- [#16](https://github.com/acdh-oeaw/api-client-sshoc/pull/16)
+  [`4af2b14`](https://github.com/acdh-oeaw/api-client-sshoc/commit/4af2b14432bafa98a45d9b1378433b5f7ca7f1d6)
+  Thanks [@stefanprobst](https://github.com/stefanprobst)! - Narrow `ItemDiff`, verified against the
+  API: unchanged `description`, `label`, `source` and `thumbnail` are missing, and never `null`.
+  Unchanged dates are documented as "0001-01-01T00:00:00Z".
+
 ## 0.6.0
 
 ### Minor Changes
