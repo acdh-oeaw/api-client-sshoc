@@ -174,6 +174,7 @@ describe("collections", { skip: moderatorCredentials == null }, () => {
 			collection.collectionItems.items.map((item) => item.persistentId),
 			[first],
 		);
+		assert.equal(collection.collectionItems.items[0]!.category, "tool-or-service");
 
 		const { data: owned } = await getCollections(contributor, { readMode: "OWNED_BY_CALLER" });
 		assert.ok(owned.collections.some((collection) => collection.id === id));
@@ -212,10 +213,16 @@ describe("collections", { skip: moderatorCredentials == null }, () => {
 			body: { ...body, containedItems: [first], visible: false },
 		});
 		assert.equal(updated.visible, false);
-		/** Invisible collections are not listed, but can still be read by ID. */
+		/** Invisible collections are not listed, and can only be read by the owner and moderators. */
 		const { data: listed } = await getCollections(anonymous, { perpage: 100 });
 		assert.ok(!listed.collections.some((collection) => collection.id === id));
-		assert.equal(await getStatus(getCollection(anonymous, { id })), 200);
+		assert.equal(await getStatus(getCollection(anonymous, { id })), 404);
+		assert.equal(await getStatus(getCollection(contributor, { id })), 200);
+		assert.equal(await getStatus(getCollection(moderator, { id })), 200);
+		assert.equal(
+			await getStatus(updateCollectionRecommended(moderator, { id, body: { recommended: true } })),
+			400,
+		);
 
 		await deleteCollection(contributor, { id });
 		collections.delete(id);
@@ -261,6 +268,12 @@ describe("collections", { skip: moderatorCredentials == null }, () => {
 		assert.deepEqual(data, { recommended: true });
 		const { data: recommended } = await getCollection(anonymous, { id });
 		assert.equal(recommended.recommended, true);
+
+		const { data: hidden } = await updateCollection(contributor, {
+			id,
+			body: { title: collection.title, description: collection.description, visible: false },
+		});
+		assert.equal(hidden.recommended, false, "hiding resets the flag");
 	});
 });
 

@@ -258,10 +258,15 @@ export interface ItemHistoryEntry<
  * Item compared to another item (version), with unchanged fields marked in `other` (see
  * `ItemsComparator.java` in the backend):
  *
- * - `label`, `description`, `source` and `thumbnail` are missing
+ * - `label`, `description`, `source` and `thumbnail` are missing. `source` and `thumbnail` are also
+ *   missing when the other item has none: a removed `source` can be told by `sourceItemId` missing as
+ *   well, a removed `thumbnail` only by reading the other item
  * - `version` and `sourceItemId` are "unaltered"
  * - array entries are `null`, at the same index
- * - dates are "0001-01-01T00:00:00+0000" (year 0, which the backend formats as year of era 1)
+ * - `dateCreated` and `dateLastUpdated` are "0001-01-01T00:00:00Z" (year 0, which the backend formats
+ *   as year of era 1)
+ *
+ * `lastInfoUpdate` is never marked, and always the actual date.
  */
 export interface ItemDifferences<TItem> {
 	equal: boolean;
