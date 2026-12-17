@@ -7,6 +7,7 @@ import * as assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
 
 import {
+	addCollectionItem,
 	createCollection,
 	createSource,
 	deleteCollection,
@@ -25,6 +26,7 @@ import {
 	getTools,
 	getUser,
 	getUsers,
+	removeCollectionItem,
 	reviewCollectionSuggestion,
 	searchCollections,
 	suggestCollectionItem,
@@ -158,8 +160,12 @@ describe("collections", { skip: moderatorCredentials == null }, () => {
 	});
 
 	it("creates collections, and reviews suggestions", async () => {
-		const { data: tools } = await getTools(anonymous, { perpage: 2 });
-		const [first, second] = tools.tools.map((tool) => tool.persistentId) as [string, string];
+		const { data: tools } = await getTools(anonymous, { perpage: 3 });
+		const [first, second, third] = tools.tools.map((tool) => tool.persistentId) as [
+			string,
+			string,
+			string,
+		];
 		const body = {
 			title: `${labelPrefix} collection`,
 			description: "Created by the api-client-sshoc integration tests, will be deleted.",
@@ -175,6 +181,8 @@ describe("collections", { skip: moderatorCredentials == null }, () => {
 			[first],
 		);
 		assert.equal(collection.collectionItems.items[0]!.category, "tool-or-service");
+		assert.equal(collection.owner.username, contributorCredentials.username);
+		assert.equal(collection.suggestionsCount, 0);
 
 		const { data: owned } = await getCollections(contributor, { readMode: "OWNED_BY_CALLER" });
 		assert.ok(owned.collections.some((collection) => collection.id === id));
@@ -186,10 +194,36 @@ describe("collections", { skip: moderatorCredentials == null }, () => {
 			id,
 			body: { itemPersistentId: second, comment: "Test suggestion." },
 		});
-		const { data: suggested } = await getCollection(contributor, { id });
-		const suggestion = suggested.collectionItems.items.find((item) => item.suggested);
+		assert.equal(
+			await getStatus(suggestCollectionItem(moderator, { id, body: { itemPersistentId: second } })),
+			400,
+		);
+		/** Pending suggestions are only returned with `suggested: true`, to the owner and moderators. */
+		const { data: withoutSuggestions } = await getCollection(anonymous, { id });
+		assert.equal(withoutSuggestions.suggestionsCount, 1);
+		assert.deepEqual(
+			withoutSuggestions.collectionItems.items.map((item) => item.persistentId),
+			[first],
+		);
+		assert.equal(await getStatus(getCollection(anonymous, { id, suggested: true })), 403);
+		const { data: suggested } = await getCollection(contributor, { id, suggested: true });
+		assert.equal(suggested.collectionItems.hits, 1);
+		const suggestion = suggested.collectionItems.items[0];
 		assert.equal(suggestion?.persistentId, second);
+		assert.equal(suggestion.suggested, true);
 		assert.equal(suggestion.comment, "Test suggestion.");
+		assert.equal(suggestion.suggestedBy?.username, moderatorCredentials!.username);
+		assert.ok(suggestion.suggestedAt != null);
+		assert.equal(
+			await getStatus(
+				reviewCollectionSuggestion(moderator, {
+					id,
+					suggestionId: collection.collectionItems.items[0]!.id,
+					body: { action: "REJECT" },
+				}),
+			),
+			400,
+		);
 
 		await reviewCollectionSuggestion(contributor, {
 			id,
@@ -206,6 +240,22 @@ describe("collections", { skip: moderatorCredentials == null }, () => {
 				[first, false],
 				[second, false],
 			]),
+		);
+
+		const { data: added } = await addCollectionItem(contributor, {
+			id,
+			body: { persistentId: third },
+		});
+		assert.ok(added.collectionItems.items.some((item) => item.persistentId === third));
+		assert.equal(
+			await getStatus(addCollectionItem(contributor, { id, body: { persistentId: third } })),
+			400,
+		);
+		const { data: removed } = await removeCollectionItem(contributor, { id, persistentId: third });
+		assert.ok(!removed.collectionItems.items.some((item) => item.persistentId === third));
+		assert.equal(
+			await getStatus(removeCollectionItem(contributor, { id, persistentId: third })),
+			404,
 		);
 
 		const { data: updated } = await updateCollection(contributor, {
