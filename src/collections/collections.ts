@@ -56,7 +56,7 @@ export interface CollectionThumbnail {
 	mediaId: string;
 }
 
-/** Collection in lists, without items. */
+/** Collection in lists, and returned by `updateCollection`, without items. */
 export interface CollectionSummary {
 	contributors: Array<CollectionContributor>;
 	createdAt: IsoDateTimeString;
@@ -84,10 +84,7 @@ export interface Collection extends CollectionSummary {
  * `description` is converted to Markdown.
  */
 export interface CollectionInput {
-	/**
-	 * Persistent IDs of the approved items. `updateCollection` removes approved items which are not
-	 * listed, also when this is omitted. Pending suggestions are kept.
-	 */
+	/** Persistent IDs of the initial items. Only used by `createCollection`. */
 	containedItems?: Array<string>;
 	contributors?: Array<{ actor: { id: number }; role: { code: string } }>;
 	description: string;
@@ -102,6 +99,9 @@ export interface CollectionInput {
 	 */
 	visible?: boolean;
 }
+
+/** The backend ignores `containedItems` on update. */
+export type CollectionUpdateInput = Omit<CollectionInput, "containedItems">;
 
 export interface CollectionList extends Paginated {
 	collections: Array<CollectionSummary>;
@@ -173,11 +173,14 @@ export const createCollection = /* @__PURE__ */ defineEndpoint(
 );
 
 /**
- * Replaces a collection: omitted fields are cleared, e.g. omitting `containedItems` removes all
- * approved items. Pending suggestions are kept. Requires being the owner, or the "moderator" role.
+ * Replaces the metadata of a collection: omitted fields are cleared. Items and pending suggestions
+ * are kept, use `addCollectionItem` and `removeCollectionItem` to change items. Requires being the
+ * owner, or the "moderator" role.
  */
 export const updateCollection = /* @__PURE__ */ defineEndpoint(
-	(params: CollectionParams & { body: CollectionInput }): RequestDescriptor<Collection> => {
+	(
+		params: CollectionParams & { body: CollectionUpdateInput },
+	): RequestDescriptor<CollectionSummary> => {
 		return {
 			method: "PUT",
 			path: path`/api/collections/${params.id}`,

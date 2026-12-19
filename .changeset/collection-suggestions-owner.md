@@ -12,5 +12,6 @@ Follow the collection changes in the backend
   suggestions.
 - Add `owner`, `recommended` and `visible` to collection search results, and the `recommended` param
   to `searchCollections`.
-- Document that `updateCollection` keeps pending suggestions, and the error responses of
-  `suggestCollectionItem` and `reviewCollectionSuggestion`.
+- Remove `containedItems` from the `updateCollection` body: updating no longer changes items. Fix
+  its return type, the response does not include `collectionItems`.
+- Document the error responses of `suggestCollectionItem` and `reviewCollectionSuggestion`.

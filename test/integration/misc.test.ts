@@ -169,11 +169,12 @@ describe("collections", { skip: moderatorCredentials == null }, () => {
 		const body = {
 			title: `${labelPrefix} collection`,
 			description: "Created by the api-client-sshoc integration tests, will be deleted.",
-			containedItems: [first],
 			visible: true,
 		};
 
-		const { data: collection } = await createCollection(contributor, { body });
+		const { data: collection } = await createCollection(contributor, {
+			body: { ...body, containedItems: [first] },
+		});
 		collections.add(collection.id);
 		const { id } = collection;
 		assert.deepEqual(
@@ -260,9 +261,15 @@ describe("collections", { skip: moderatorCredentials == null }, () => {
 
 		const { data: updated } = await updateCollection(contributor, {
 			id,
-			body: { ...body, containedItems: [first], visible: false },
+			body: { ...body, visible: false },
 		});
 		assert.equal(updated.visible, false);
+		/** Updating does not change items, and does not return them. */
+		const { data: hidden } = await getCollection(contributor, { id });
+		assert.deepEqual(
+			new Set(hidden.collectionItems.items.map((item) => item.persistentId)),
+			new Set([first, second]),
+		);
 		/** Invisible collections are not listed, and can only be read by the owner and moderators. */
 		const { data: listed } = await getCollections(anonymous, { perpage: 100 });
 		assert.ok(!listed.collections.some((collection) => collection.id === id));
