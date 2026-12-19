@@ -14,18 +14,28 @@ import type {
 	PaginationParams,
 } from "../items/types.ts";
 import type { RequestDescriptor } from "../request.ts";
+import type { User } from "../users/types.ts";
 import type { Concept } from "../vocabularies/types.ts";
+
+/** Public fields of a user, e.g. the owner of a collection. */
+export type CollectionUser = Pick<User, "config" | "displayName" | "id" | "username">;
 
 export interface CollectionItem {
 	category: ItemCategoryWithStep;
 	/** Comment of the suggestion. */
 	comment?: string;
+	/** Of the current item version. */
 	description: string;
 	/** ID of the collection item, e.g. to approve a suggestion. */
 	id: number;
 	persistentId: string;
-	/** Not yet approved by the owner. */
+	/** Not yet approved by the owner. Only returned with `suggested: true`, see `getCollection`. */
 	suggested: boolean;
+	/** When the item was suggested. Only for pending suggestions made since the backend records it. */
+	suggestedAt?: IsoDateTimeString;
+	/** Who suggested the item. Only for pending suggestions made since the backend records it. */
+	suggestedBy?: CollectionUser;
+	/** Of the current item version. */
 	title: string;
 	/** Label of the item category, e.g. "Tools & Services". Prefer `category`. */
 	type: string;
@@ -46,14 +56,17 @@ export interface CollectionThumbnail {
 	mediaId: string;
 }
 
-/** Collection in lists, without items. */
+/** Collection in lists, and returned by `updateCollection`, without items. */
 export interface CollectionSummary {
 	contributors: Array<CollectionContributor>;
 	createdAt: IsoDateTimeString;
 	description: string;
 	id: number;
+	owner: CollectionUser;
 	/** Set by moderators, only for visible collections. */
 	recommended: boolean;
+	/** Number of pending suggestions. */
+	suggestionsCount: number;
 	thumbnail?: CollectionThumbnail;
 	title: string;
 	updatedAt: IsoDateTimeString;
@@ -71,7 +84,7 @@ export interface Collection extends CollectionSummary {
  * `description` is converted to Markdown.
  */
 export interface CollectionInput {
-	/** Persistent IDs of the items. */
+	/** Persistent IDs of the initial items. Only used by `createCollection`. */
 	containedItems?: Array<string>;
 	contributors?: Array<{ actor: { id: number }; role: { code: string } }>;
 	description: string;
@@ -86,6 +99,9 @@ export interface CollectionInput {
 	 */
 	visible?: boolean;
 }
+
+/** The backend ignores `containedItems` on update. */
+export type CollectionUpdateInput = Omit<CollectionInput, "containedItems">;
 
 export interface CollectionList extends Paginated {
 	collections: Array<CollectionSummary>;
@@ -115,12 +131,23 @@ export const getCollections = /* @__PURE__ */ defineEndpoint(
 
 export type CollectionParams = { id: number };
 
+export type GetCollectionParams = CollectionParams &
+	PaginationParams & {
+		/**
+		 * `false`: approved items; `true`: pending suggestions, only for the owner and moderators (403
+		 * otherwise). `collectionItems.hits` counts only the requested kind.
+		 *
+		 * @default false
+		 */
+		suggested?: boolean;
+	};
+
 /**
  * Returns a collection, with a page of its items (`page` and `perpage`). Responds with 404 for
  * collections which are not visible, except for the owner and moderators.
  */
 export const getCollection = /* @__PURE__ */ defineEndpoint(
-	(params: CollectionParams & PaginationParams): RequestDescriptor<Collection> => {
+	(params: GetCollectionParams): RequestDescriptor<Collection> => {
 		const { id, ...searchParams } = params;
 		return {
 			method: "GET",
@@ -146,11 +173,14 @@ export const createCollection = /* @__PURE__ */ defineEndpoint(
 );
 
 /**
- * Replaces a collection: omitted fields are cleared, e.g. omitting `containedItems` removes all
- * items. Requires being the owner, or the "moderator" role.
+ * Replaces the metadata of a collection: omitted fields are cleared. Items and pending suggestions
+ * are kept, use `addCollectionItem` and `removeCollectionItem` to change items. Requires being the
+ * owner, or the "moderator" role.
  */
 export const updateCollection = /* @__PURE__ */ defineEndpoint(
-	(params: CollectionParams & { body: CollectionInput }): RequestDescriptor<Collection> => {
+	(
+		params: CollectionParams & { body: CollectionUpdateInput },
+	): RequestDescriptor<CollectionSummary> => {
 		return {
 			method: "PUT",
 			path: path`/api/collections/${params.id}`,
@@ -169,8 +199,42 @@ export const deleteCollection = /* @__PURE__ */ defineEndpoint(
 );
 
 /**
- * Suggests an item for a visible collection, and notifies the owner via inbox message. Requires
- * authentication.
+ * Adds an item to a collection, as an approved item. Fails (400) when the item does not exist, or is
+ * already in the collection, approved or pending. Requires being the owner, or the "moderator" role.
+ */
+export const addCollectionItem = /* @__PURE__ */ defineEndpoint(
+	(
+		params: CollectionParams & { body: { persistentId: string } },
+	): RequestDescriptor<Collection> => {
+		return {
+			method: "POST",
+			path: path`/api/collections/${params.id}/items`,
+			body: params.body,
+			headers: jsonHeaders,
+			responseType: "json",
+			retries: 0,
+		};
+	},
+);
+
+/**
+ * Removes an approved item from a collection. Responds with 404 when the item is not an approved
+ * item of the collection, reject pending suggestions with `reviewCollectionSuggestion` instead.
+ * Requires being the owner, or the "moderator" role.
+ */
+export const removeCollectionItem = /* @__PURE__ */ defineEndpoint(
+	(params: CollectionParams & { persistentId: string }): RequestDescriptor<Collection> => {
+		return {
+			method: "DELETE",
+			path: path`/api/collections/${params.id}/items/${params.persistentId}`,
+			responseType: "json",
+		};
+	},
+);
+
+/**
+ * Suggests an item for a visible collection, and notifies the owner via inbox message. Fails (400)
+ * when the item is already in the collection, approved or pending. Requires authentication.
  */
 export const suggestCollectionItem = /* @__PURE__ */ defineEndpoint(
 	(
@@ -187,7 +251,11 @@ export const suggestCollectionItem = /* @__PURE__ */ defineEndpoint(
 	},
 );
 
-/** Approves or rejects a suggested item. Requires being the owner, or the "moderator" role. */
+/**
+ * Approves or rejects a suggested item. Requires being the owner, or the "moderator" role (403
+ * otherwise). Responds with 404 when the suggestion does not exist or belongs to another
+ * collection, and fails (400) when it refers to an approved item.
+ */
 export const reviewCollectionSuggestion = /* @__PURE__ */ defineEndpoint(
 	(
 		params: CollectionParams & {
@@ -234,15 +302,22 @@ export type SearchCollectionsParams = PaginationParams & {
 	 */
 	advanced?: boolean;
 	q?: string;
+	/** Only recommended collections. */
+	recommended?: boolean;
 };
 
 export interface SearchCollection {
 	createdAt: IsoDateTimeString;
 	description: string;
 	id: number;
+	/** Number of approved items. */
 	itemsCount: number;
+	owner: CollectionUser;
+	recommended: boolean;
 	title: string;
 	updatedAt: IsoDateTimeString;
+	/** Always `true`, search only returns visible collections. */
+	visible: boolean;
 }
 
 export interface SearchCollectionsResponse extends Paginated {
